@@ -5,149 +5,283 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel Administrador</title>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f4f9; margin: 0; padding: 40px; display: flex; flex-direction: column; align-items: center; }
-        .contenedor { background-color: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 500px; box-sizing: border-box; }
-        h2 { color: #2c3e50; margin-top: 0; text-align: center; }
-        .grupo-campo { margin-bottom: 15px; }
-        label { display: block; margin-bottom: 5px; font-weight: bold; color: #34495e; }
-        input[type="text"], input[type="number"], select, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
-        textarea { resize: vertical; height: 80px; }
-        /* Botón base: igual para ambos estados */
-/* Fuerza total al botón */
-#btn-guardar {
-    display: block !important;
-    width: 100% !important;
-    max-width: 400px !important; /* Que no sea gigante, pero centrado */
-    margin: 20px auto !important; /* Centrado automático */
-    padding: 15px !important;
-    border: none !important;
-    border-radius: 8px !important;
-    font-size: 16px !important;
-    font-weight: bold !important;
-    color: #ffffff !important;
-    cursor: pointer !important;
-    transition: background-color 0.3s ease !important;
-    /* Quitamos cualquier opacidad que lo haga invisible */
-    opacity: 1 !important;
-    visibility: visible !important;
-}
-
-/* Colores definitivos */
-.btn-verde {
-  background: linear-gradient(135deg, #346334 0%,  #71dd9e 100%) !important;
-  border: none;
-  color: #ffffff;
-}
-.btn-azul {
-  background: linear-gradient(135deg, #053068 0%,  #7186e6 100%) !important;
-  border: none;
-  color: #ffffff;
-}
-
-
-
-        .btn-volver { background-color: #7f8c8d; color: white; text-decoration: none; padding: 10px 15px; border-radius: 6px; font-size: 14px; font-weight: bold; display: inline-block; margin-bottom: 20px; transition: background 0.3s; }
-        .btn-volver:hover { background-color: #95a5a6; }
-
-        .contenedor-tabla {
-    background-color: white;
-    padding: 15px; /* Reduje un poco el padding para ganar espacio en celular */
-    border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-    width: 95%; /* Cambiado de 100% a 95% para que no toque los bordes del celular */
-    max-width: 800px;
-    box-sizing: border-box;
-    margin: 40px auto 0 auto; /* El 'auto' aquí es el que centra el bloque en la pantalla */
-    overflow-x: auto; /* IMPORTANTE: Esto evita que la tabla rompa el diseño si es muy ancha */
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: center; /* Cambiado de 'left' a 'center' para alinear todo */
-    margin-top: 15px;
-    font-size: 13px; /* Un pelín más pequeño para que no se amontone en móvil */
-}
-
-th {
-    background-color: #2c3e50;
-    color: white;
-    padding: 10px 5px; /* Padding reducido para ganar espacio */
-}
-
-td {
-    padding: 10px 5px;
-    border-bottom: 1px solid #eee;
-    vertical-align: middle; /* Asegura que el contenido quede centrado verticalmente */
-}
-       /* Botones de acción estandarizados */
-.btn-editar, .btn-eliminar {
-    width: 100%;
-    max-width: 120px;
-    padding: 8px 10px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 13px;
-    font-weight: 600;
-    border: none;
-    transition: background 0.3s ease;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin: 2px 0; /* Un pequeño margen para que no se peguen */
-}
-
-.btn-editar { background-color: #f39c12; color: white; }
-.btn-editar:hover { background-color: #d68910; }
-
-.btn-eliminar { background-color: #e74c3c; color: white; }
-.btn-eliminar:hover { background-color: #c0392b; }
+    /* =========================================================================
+       🎨 1. VARIABLES MAESTRAS DE ADMINISTRACIÓN (Panel Interno)
+       ========================================================================= */
+    :root {
+        /* --- Colores Base del Panel --- */
+        --admin-bg: #f4f4f9;
+        --admin-card-bg: #ffffff;
+        --admin-texto-titulo: #2c3e50;
+        --admin-texto-label: #34495e;
+        --admin-borde-input: #ccc;
+        --admin-borde-focus: #3498db;
         
-        .select-placeholder { color: #757575; }
+        /* --- Tabla de Administración --- */
+        --admin-tabla-header: #2c3e50;
+        --admin-tabla-header-texto: #ffffff;
+        --admin-tabla-hover: #fcfcfd;
+        --admin-tabla-borde: #eee;
 
-        #tabla-pedidos-admin tr:hover {
-            background-color: #fcfcfd;
-            transition: background-color 0.2s ease;
-        }
+        /* --- Botones de Estado y Acciones Generales --- */
+        --btn-verde-start: #346334;
+        --btn-verde-end: #71dd9e;
+        --btn-azul-start: #053068;
+        --btn-azul-end: #7186e6;
+        --btn-volver-bg: #7f8c8d;
+        --btn-volver-hover: #95a5a6;
+        --btn-editar-bg: #f39c12;
+        --btn-editar-hover: #d68910;
+        --btn-eliminar-bg: #e74c3c;
+        --btn-eliminar-hover: #c0392b;
 
-        .btn-venta-glow {
-    background: linear-gradient(135deg, #B88654, #E7C196);
-    color: white;
-    border: none;
-    padding: 12px 24px;
-    font-size: 15px;
-    font-weight: bold;
-    border-radius: 8px;
-    cursor: pointer;
-    box-shadow: 0 4px 10px rgba(255, 117, 140, 0.3);
-    transition: all 0.2s ease-in-out;
-}
+        /* --- Marcas: Botones de Venta Rápida (Glow vs Volk) --- */
+        --glow-btn-start: #B88654;
+        --glow-btn-end: #E7C196;
+        --volk-btn-start: #3B4238;
+        --volk-btn-end: #5A6256;
+    }
 
-.btn-venta-glow:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 15px rgba(255, 117, 140, 0.4);
-}
+    /* =========================================================================
+       🌐 2. ESTRUCTURA BASE DEL PANEL
+       ========================================================================= */
+    body { 
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        background-color: var(--admin-bg); 
+        margin: 0; 
+        padding: 40px; 
+        display: flex; 
+        flex-direction: column; 
+        align-items: center; 
+    }
 
-.btn-venta-volk {
-    background: linear-gradient(135deg, #3B4238, #5A6256);
-    color: white;
-    border: none;
-    padding: 12px 24px;
-    font-size: 15px;
-    font-weight: bold;
-    border-radius: 8px;
-    cursor: pointer;
-    box-shadow: 0 4px 10px rgba(44, 62, 80, 0.3);
-    transition: all 0.2s ease-in-out;
-}
+    .contenedor { 
+        background-color: var(--admin-card-bg); 
+        padding: 30px; 
+        border-radius: 12px; 
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1); 
+        width: 100%; 
+        max-width: 500px; 
+        box-sizing: border-box; 
+    }
 
-.btn-venta-volk:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 15px rgba(44, 62, 80, 0.4);
-}
+    h2 { 
+        color: var(--admin-texto-titulo); 
+        margin-top: 0; 
+        text-align: center; 
+    }
 
-    </style>
+    .grupo-campo { 
+        margin-bottom: 15px; 
+    }
+
+    label { 
+        display: block; 
+        margin-bottom: 5px; 
+        font-weight: bold; 
+        color: var(--admin-texto-label); 
+    }
+
+    input[type="text"], 
+    input[type="number"], 
+    select, 
+    textarea { 
+        width: 100%; 
+        padding: 10px; 
+        border: 1px solid var(--admin-borde-input); 
+        border-radius: 6px; 
+        box-sizing: border-box; 
+        font-size: 14px; 
+        outline: none;
+        transition: border-color 0.2s ease;
+    }
+
+    input[type="text"]:focus, 
+    input[type="number"]:focus, 
+    select:focus, 
+    textarea:focus { 
+        border-color: var(--admin-borde-focus);
+    }
+
+    textarea { 
+        resize: vertical; 
+        height: 80px; 
+    }
+
+    .select-placeholder { 
+        color: #757575; 
+    }
+
+    /* =========================================================================
+       🔘 3. BOTONES DE FORMULARIO Y ACCIONES
+       ========================================================================= */
+    #btn-guardar {
+        display: block !important;
+        width: 100% !important;
+        max-width: 400px !important;
+        margin: 20px auto !important;
+        padding: 15px !important;
+        border: none !important;
+        border-radius: 8px !important;
+        font-size: 16px !important;
+        font-weight: bold !important;
+        color: #ffffff !important;
+        cursor: pointer !important;
+        transition: background-color 0.3s ease !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+    }
+
+    .btn-verde {
+        background: linear-gradient(135deg, var(--btn-verde-start) 0%, var(--btn-verde-end) 100%) !important;
+        border: none;
+        color: #ffffff;
+    }
+
+    .btn-azul {
+        background: linear-gradient(135deg, var(--btn-azul-start) 0%, var(--btn-azul-end) 100%) !important;
+        border: none;
+        color: #ffffff;
+    }
+
+    .btn-volver { 
+        background-color: var(--btn-volver-bg); 
+        color: white; 
+        text-decoration: none; 
+        padding: 10px 15px; 
+        border-radius: 6px; 
+        font-size: 14px; 
+        font-weight: bold; 
+        display: inline-block; 
+        margin-bottom: 20px; 
+        transition: background 0.3s; 
+    }
+
+    .btn-volver:hover { 
+        background-color: var(--btn-volver-hover); 
+    }
+
+    .btn-editar, .btn-eliminar {
+        width: 100%;
+        max-width: 120px;
+        padding: 8px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        border: none;
+        transition: background 0.3s ease;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 2px 0;
+    }
+
+    .btn-editar { 
+        background-color: var(--btn-editar-bg); 
+        color: white; 
+    }
+
+    .btn-editar:hover { 
+        background-color: var(--btn-editar-hover); 
+    }
+
+    .btn-eliminar { 
+        background-color: var(--btn-eliminar-bg); 
+        color: white; 
+    }
+
+    .btn-eliminar:hover { 
+        background-color: var(--btn-eliminar-hover); 
+    }
+
+    /* =========================================================================
+       🛍️ 4. BOTONES DE VENTA RÁPIDA DE MARCAS (Glow vs Volk)
+       ========================================================================= */
+    .btn-venta-glow {
+        background: linear-gradient(135deg, var(--glow-btn-start), var(--glow-btn-end));
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        font-size: 15px;
+        font-weight: bold;
+        border-radius: 8px;
+        cursor: pointer;
+        box-shadow: 0 4px 10px rgba(184, 134, 84, 0.3);
+        transition: all 0.2s ease-in-out;
+    }
+
+    .btn-venta-glow:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(184, 134, 84, 0.4);
+    }
+
+    .btn-venta-volk {
+        background: linear-gradient(135deg, var(--volk-btn-start), var(--volk-btn-end));
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        font-size: 15px;
+        font-weight: bold;
+        border-radius: 8px;
+        cursor: pointer;
+        box-shadow: 0 4px 10px rgba(59, 66, 56, 0.3);
+        transition: all 0.2s ease-in-out;
+    }
+
+    .btn-venta-volk:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(59, 66, 56, 0.4);
+    }
+
+    /* =========================================================================
+       📊 5. TABLA DE PEDIDOS Y GESTIÓN
+       ========================================================================= */
+    .contenedor-tabla {
+        background-color: var(--admin-card-bg);
+        padding: 15px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        width: 95%;
+        max-width: 800px;
+        box-sizing: border-box;
+        margin: 40px auto 0 auto;
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: center;
+        margin-top: 15px;
+        font-size: 13px;
+    }
+
+    th {
+        background-color: var(--admin-tabla-header);
+        color: var(--admin-tabla-header-texto);
+        padding: 10px 5px;
+    }
+
+    td {
+        padding: 10px 5px;
+        border-bottom: 1px solid var(--admin-tabla-borde);
+        vertical-align: middle;
+    }
+
+    #tabla-pedidos-admin tr:hover {
+        background-color: var(--admin-tabla-hover);
+        transition: background-color 0.2s ease;
+    }
+</style>
+
 </head>
 <body>
 
@@ -178,6 +312,8 @@ td {
                     <!-- Nuevas Categorías de Ropa (VOLK) -->
                     <option value="Segunda Mano">Segunda Mano</option>
                     <option value="Nuevo">Nuevo</option>
+                    <option value="Infantil">Infantil</option>
+
 
                 </select>
             </div>
@@ -297,36 +433,73 @@ td {
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- SECCIÓN INVENTARIO CON BOTONES DE TIENDA  -->
-    <!-- ========================================== -->
-    <div class="contenedor-tabla">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
-            <h3 id="titulo-inventario-seccion" style="margin: 0; color: #2c3e50;">📦 Inventario Actual: Glow</h3>
-            
-            <div style="display: flex; gap: 8px;">
-                <button onclick="obtenerInventario('glow'); cargarVentasBanner('glow');" style="background: #e67e22; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer;">
-    💍 Ver Glow
-</button>
-<button onclick="obtenerInventario('volk'); cargarVentasBanner('volk');" style="background: #2c3e50; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer;">
-    👕 Ver Volk
-</button>
-            </div>
-        </div>
+    <!-- ================= SECCIÓN INVENTARIO Y POR TIENDA ================= -->
+    <div style="display: flex; flex-direction: column; gap: 15px; margin-top: 20px; margin-bottom: 20px;">
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Nombre</th>
-                    <th>Precio Compra</th> <!-- <--- Nueva columna -->
-                    <th>Precio</th>
-                    <th>Descuento</th>
-                    <th>Stock</th>
-                    <th>Acción</th>
-                </tr>
-            </thead>
-            <tbody id="tabla-inventario"></tbody>
-        </table>
+        <!-- 💎 BLOQUE DESPLEGABLE: GLOW -->
+        <details style="background: #ffffff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); border: 1px solid #e0e0e0; overflow: hidden;" >
+            <summary onclick="obtenerInventario('glow'); cargarVentasBanner('glow');" 
+                     style="background: #e67e22; color: white; padding: 12px 20px; cursor: pointer; font-weight: bold; display: flex; justify-content: space-between; align-items: center; list-style: none; user-select: none;">
+                
+                <!-- Izquierda: Título y Contador -->
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span>💎 Inventario: Glow</span>
+                    <span id="contador-glow" style="font-size: 12px; background: rgba(0,0,0,0.25); padding: 4px 10px; border-radius: 10px; font-weight: normal;">Total: 0</span>
+                </div>
+
+                <!-- Derecha: Botón desplegable con margen izquierdo forzado -->
+                <span style="font-size: 11px; background: rgba(0,0,0,0.2); padding: 4px 10px; border-radius: 4px; margin-left: 20px;">abrir / cerrar ▾</span>
+            </summary>
+            
+            <div style="padding: 15px; overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; min-width: 600px;">
+                    <thead>
+                        <tr style="background: #f8f9fa; border-bottom: 2px solid #dee2e6;">
+                            <th style="padding: 10px;">Nombre</th>
+                            <th style="padding: 10px;">Precio Compra</th>
+                            <th style="padding: 10px;">Precio</th>
+                            <th style="padding: 10px;">Descuento</th>
+                            <th style="padding: 10px;">Stock</th>
+                            <th style="padding: 10px;">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-inventario-glow"></tbody>
+                </table>
+            </div>
+        </details>
+
+        <!-- 🚗 BLOQUE DESPLEGABLE: VOLK -->
+        <details style="background: #ffffff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); border: 1px solid #e0e0e0; overflow: hidden;">
+            <summary onclick="obtenerInventario('volk'); cargarVentasBanner('volk');" 
+                     style="background: #2c3e50; color: white; padding: 12px 20px; cursor: pointer; font-weight: bold; display: flex; justify-content: space-between; align-items: center; list-style: none; user-select: none;">
+                
+                <!-- Izquierda: Título y Contador -->
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span>🚗 Inventario: Volk</span>
+                    <span id="contador-volk" style="font-size: 12px; background: rgba(0,0,0,0.25); padding: 4px 10px; border-radius: 10px; font-weight: normal;">Total: 0</span>
+                </div>
+
+                <!-- Derecha: Botón desplegable con margen izquierdo forzado -->
+                <span style="font-size: 11px; background: rgba(0,0,0,0.2); padding: 4px 10px; border-radius: 4px; margin-left: 20px;">abrir / cerrar ▾</span>
+            </summary>
+            
+            <div style="padding: 15px; overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; min-width: 600px;">
+                    <thead>
+                        <tr style="background: #f8f9fa; border-bottom: 2px solid #dee2e6;">
+                            <th style="padding: 10px;">Nombre</th>
+                            <th style="padding: 10px;">Precio Compra</th>
+                            <th style="padding: 10px;">Precio</th>
+                            <th style="padding: 10px;">Descuento</th>
+                            <th style="padding: 10px;">Stock</th>
+                            <th style="padding: 10px;">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-inventario-volk"></tbody>
+                </table>
+            </div>
+        </details>
+
     </div>
 
     <div style="width: 100%; overflow-x: auto; background: white; padding: 15px; border-radius: 8px; margin-top: 40px;">
@@ -354,6 +527,34 @@ td {
     <button onclick="registrarVentaTienda('volk')" class="btn-venta-volk">👔 Registrar Venta - Volk</button>
 </div>
 
+<!-- CONTROLES GENERADOR DE CATÁLOGO PDF -->
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 15px 0;">
+    <select id="tienda-catalogo-pdf" style="padding: 9px 12px; border-radius: 6px; border: 1px solid #ccc;">
+        <option value="glow">Glow By Mar</option>
+        <option value="volk">VOLK</option>
+    </select>
+
+    <button type="button" onclick="generarCatalogoPDF()" style="padding: 10px 16px; background: #6A3005; color: #fff; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">
+        📄 Descargar Catálogo PDF
+    </button>
+</div>
+
+<!-- PLANTILLA OCULTA DEL CATÁLOGO -->
+<div style="position: absolute; left: -9999px; top: 0;">
+    <div id="plantilla-catalogo-pdf" style="width: 720px; max-width: 100%; margin: 0 auto; box-sizing: border-box; background: #FFFDF9; padding: 18px 22px; font-family: 'Montserrat', sans-serif; color: #111;">
+        <div style="text-align: center; border-bottom: 2px solid #6A3005; padding-bottom: 14px; margin-bottom: 22px;">
+            <h1 id="titulo-catalogo-pdf" style="margin: 0; font-size: 25px; letter-spacing: 3px; color: #6A3005;">GLOW BY MAR</h1>
+            <p id="subtitulo-catalogo-pdf" style="margin: 6px 0 0; font-size: 12px; letter-spacing: 2px; color: #555; text-transform: uppercase;">CATÁLOGO</p>
+        </div>
+
+        <div id="grid-catalogo-pdf" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; box-sizing: border-box;"></div>
+
+        <div style="margin-top: 22px; text-align: center; font-size: 11px; color: #777; border-top: 1px solid #E5D5C5; padding-top: 10px;">
+            Precios en COP 
+        </div>
+    </div>
+</div>
+
 
 
 
@@ -370,6 +571,7 @@ let pedidosGlobalCache = [];
 // ==========================================
 document.addEventListener('DOMContentLoaded', () => {
     obtenerInventario('glow');  
+    poblarCategoriasCatalogoPDF(); // 👈 Solo esta línea nueva aquí
     cargarVentasBanner('glow'); 
     cargarPedidosAdmin(); 
     obtenerEstadoOfertas();
@@ -406,6 +608,114 @@ function descargarReportePorTienda(tienda) {
 // ==========================================
 // GESTIÓN DE PEDIDOS Y BANNER DE VENTAS
 // ==========================================
+window.pedidosCacheAdmin = window.pedidosCacheAdmin || {};
+
+function abrirReciboBancolombiaPorId(idPedido) {
+    const pedido = window.pedidosCacheAdmin?.[idPedido];
+    if (!pedido) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire('Sin datos', 'Recarga el panel para recuperar el pedido.', 'info');
+        }
+        return;
+    }
+    abrirReciboBancolombia(pedido);
+}
+
+async function abrirReciboBancolombia(pedido) {
+    if (!pedido) return;
+
+    if (typeof Swal === 'undefined' || typeof window.html2canvas === 'undefined') {
+        alert('Falta cargar SweetAlert2 o html2canvas en el panel admin.');
+        return;
+    }
+
+    const esVolk = String(pedido.tienda || '').toLowerCase() === 'volk';
+    const marca = esVolk ? 'VOLK' : 'GLOW BY MAR';
+    const acento = esVolk ? '#2c3e50' : '#6A3005';
+    const items = pedido.productos || pedido.articulosDetallados || [];
+    const totalNum = Number(pedido.total || 0);
+
+    const filasItems = items.map(art => {
+        const precio = Number(art.precioConDescuento || art.precioVenta || art.precio || art.precioOriginal || 0);
+        const cant = parseInt(art.cantidad || 1, 10);
+        const sub = precio * cant;
+        return `
+            <div style="display:flex;justify-content:space-between;gap:10px;font-size:12px;margin-bottom:8px;">
+                <div style="text-align:left;">
+                    <div style="font-weight:600;color:#111827;">${art.nombre || 'Artículo'}</div>
+                    <div style="color:#6b7280;font-size:11px;">${cant} x $${precio.toLocaleString('es-CO')}</div>
+                </div>
+                <div style="font-weight:700;white-space:nowrap;color:#111827;">$${sub.toLocaleString('es-CO')}</div>
+            </div>
+        `;
+    }).join('');
+
+    const resultado = await Swal.fire({
+        title: `${marca}`,
+        width: 440,
+        html: `
+            <div id="recibo-modal-png" style="background:#fff;border-radius:16px;padding:18px;border-top:5px solid ${acento};box-shadow:0 6px 18px rgba(0,0,0,.08);text-align:left;font-family:'Segoe UI',sans-serif;">
+                <div style="text-align:center;border-bottom:1px dashed #d1d5db;padding-bottom:12px;">
+                    <span style="background:#dcfce7;color:#166534;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;">Comprobante de pedido</span>
+                    <div style="font-weight:800;color:${acento};font-size:16px;margin-top:6px;">${marca}</div>
+                    <div style="font-size:26px;font-weight:800;color:${acento};margin:6px 0 2px;">$${totalNum.toLocaleString('es-CO')} COP</div>
+                    <div style="font-size:11px;color:#6b7280;">Pedido #${pedido.idPedido || ''}</div>
+                </div>
+                <div style="margin-top:12px;font-size:12px;">
+                    <div style="display:flex;justify-content:space-between;margin:4px 0;"><span style="color:#6b7280;">Fecha</span><strong>${pedido.fecha || ''}</strong></div>
+                    <div style="display:flex;justify-content:space-between;margin:4px 0;"><span style="color:#6b7280;">Estado</span><strong>${pedido.estado || 'Pendiente'}</strong></div>
+                    <div style="display:flex;justify-content:space-between;margin:4px 0;"><span style="color:#6b7280;">Cliente</span><strong>${pedido.cliente || ''}</strong></div>
+                    ${pedido.transportadora ? `<div style="display:flex;justify-content:space-between;margin:4px 0;"><span style="color:#6b7280;">Transportadora</span><strong>${pedido.transportadora}</strong></div>` : ''}
+                    ${pedido.numeroGuia ? `<div style="display:flex;justify-content:space-between;margin:4px 0;"><span style="color:#6b7280;">Guía</span><strong>${pedido.numeroGuia}</strong></div>` : ''}
+                </div>
+                <div style="margin-top:12px;border-top:1px dashed #d1d5db;padding-top:10px;">
+                    ${filasItems || '<div style="font-size:12px;color:#6b7280;">Sin detalle de artículos</div>'}
+                </div>
+            </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: '📲 Compartir / Descargar PNG',
+        cancelButtonText: 'Cerrar',
+        confirmButtonColor: acento
+    });
+
+    if (!resultado.isConfirmed) return;
+
+    const nodo = document.getElementById('recibo-modal-png');
+    if (!nodo) return;
+
+    const canvas = await window.html2canvas(nodo, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) return;
+
+    const nombreArchivo = `recibo-${pedido.idPedido || 'pedido'}.png`;
+    const archivo = new File([blob], nombreArchivo, { type: 'image/png' });
+
+    if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+        await navigator.share({
+            title: `Comprobante #${pedido.idPedido || ''}`,
+            text: `Hola ${pedido.cliente || ''}, aquí tienes el comprobante de tu pedido en ${marca}.`,
+            files: [archivo]
+        });
+        return;
+    }
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = nombreArchivo;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    const tel = String(pedido.telefono || pedido.contacto || '').replace(/\D/g, '');
+    const linkFactura = `${window.location.origin}/api/pedidos/${pedido.idPedido}/factura`;
+    const textoWa = encodeURIComponent(`Hola ${pedido.cliente || ''}, te comparto tu comprobante de ${marca} (#${pedido.idPedido}). Enlace web: ${linkFactura}`);
+    if (tel) {
+        const telFinal = tel.startsWith('57') ? tel : '57' + tel;
+        window.open(`https://wa.me/${telFinal}?text=${textoWa}`, '_blank');
+    }
+}
+
 async function cargarPedidosAdmin() {
     try {
         const respuesta = await fetch('/api/pedidos');
@@ -425,6 +735,8 @@ async function cargarPedidosAdmin() {
         let totalCaja = 0; 
 
         pedidos.reverse().forEach(pedido => { 
+            window.pedidosCacheAdmin[pedido.idPedido] = pedido;
+
             const estadoActual = pedido.estado || 'Pendiente';
             const totalNetoPedido = parseInt(pedido.total || 0);
             totalCaja += totalNetoPedido;
@@ -439,9 +751,44 @@ async function cargarPedidosAdmin() {
             let listaArticulosText = "Productos varios";
             let detalleProductosMensaje = "";
             if (pedido.productos && Array.isArray(pedido.productos)) {
-                listaArticulosText = pedido.productos.map(prod => `${prod.nombre || 'Accesorio'} (x${prod.cantidad || 1})`).join(', ');
-                detalleProductosMensaje = pedido.productos.map(prod => `• Artículo: ${prod.nombre || 'Accesorio'}\nValor: $${parseInt(prod.precioConDescuento || prod.precioVenta || prod.precio || 0).toLocaleString('es-CO')}\nCantidad: ${prod.cantidad || 1}`).join('\n\n');
+                listaArticulosText = pedido.productos.map(prod => {
+                    let nombreLimpio = prod.nombre || 'Accesorio';
+                    nombreLimpio = nombreLimpio.replace(/^aretes\s+arete\s+/i, 'Arete ');
+                    nombreLimpio = nombreLimpio.replace(/^pulseras\s+pulsera\s+/i, 'Pulsera ');
+                    nombreLimpio = nombreLimpio.replace(/^anillos\s+anillo\s+/i, 'Anillo ');
+                    nombreLimpio = nombreLimpio.replace(/^cadenas\s+cadena\s+/i, 'Cadena ');
+                    nombreLimpio = nombreLimpio.replace(/^juegos\s+juego\s+/i, 'Juego ');
+                    nombreLimpio = nombreLimpio.replace(/^relojes\s+reloj\s+/i, 'Reloj ');
+                    nombreLimpio = nombreLimpio.replace(/^(segunda\s*mano|segundamano)\s+(segunda\s*mano|segundamano)\s+/i, 'Segunda mano ');
+                    nombreLimpio = nombreLimpio.replace(/^nuevo\s+nuevo\s+/i, 'Nuevo ');
+                    nombreLimpio = nombreLimpio.replace(/^infantil\s+infantil\s+/i, 'Infantil ');
+                    return `${nombreLimpio} (x${prod.cantidad || 1})`;
+                }).join(', ');
+
+                detalleProductosMensaje = pedido.productos.map(prod => {
+                    let nombreLimpio = prod.nombre || 'Accesorio';
+                    nombreLimpio = nombreLimpio.replace(/^aretes\s+arete\s+/i, 'Arete ');
+                    nombreLimpio = nombreLimpio.replace(/^pulseras\s+pulsera\s+/i, 'Pulsera ');
+                    nombreLimpio = nombreLimpio.replace(/^anillos\s+anillo\s+/i, 'Anillo ');
+                    nombreLimpio = nombreLimpio.replace(/^cadenas\s+cadena\s+/i, 'Cadena ');
+                    nombreLimpio = nombreLimpio.replace(/^juegos\s+juego\s+/i, 'Juego ');
+                    nombreLimpio = nombreLimpio.replace(/^relojes\s+reloj\s+/i, 'Reloj ');
+                    nombreLimpio = nombreLimpio.replace(/^(segunda\s*mano|segundamano)\s+(segunda\s*mano|segundamano)\s+/i, 'Segunda mano ');
+                    nombreLimpio = nombreLimpio.replace(/^nuevo\s+nuevo\s+/i, 'Nuevo ');
+                    nombreLimpio = nombreLimpio.replace(/^infantil\s+infantil\s+/i, 'Infantil ');
+                    return `• Artículo: ${nombreLimpio}\nValor: $${parseInt(prod.precioConDescuento || prod.precioVenta || prod.precio || 0).toLocaleString('es-CO')}\nCantidad: ${prod.cantidad || 1}`;
+                }).join('\n\n');
             }
+
+            const btnRecibo = `
+                <button
+                    type="button"
+                    onclick="abrirReciboBancolombiaPorId('${pedido.idPedido}')"
+                    title="Generar comprobante PNG tipo Bancolombia"
+                    style="background: #111827; color: #fff; padding: 8px 10px; border-radius: 6px; border: none; cursor: pointer; font-size: 11px; font-weight: bold; text-transform: uppercase; display: inline-block; white-space: nowrap;">
+                    🧾 Recibo
+                </button>
+            `;
 
             let botonAccionDinamico = '';
 
@@ -449,14 +796,14 @@ async function cargarPedidosAdmin() {
                 const textoWA = `Hola ${pedido.cliente}! Te habla Glow By Mar. Confirmamos que tu pago de $${totalNetoPedido.toLocaleString('es-CO')} COP fue recibido con éxito y ya estamos alistando tus productos con mucho amor.`;
                 const urlWA = `https://wa.me/${telefonoFormateado}?text=${encodeURIComponent(textoWA)}`;
                 
-                botonAccionDinamico = `<a href="${urlWA}" target="_blank" onclick="confirmarPagoYPreparar('${pedido.idPedido}')" style="background: #e67e22; color: white; padding: 8px 12px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: bold; text-transform: uppercase; display: inline-block;">💬 Confirmar Pago</a>`;
+                botonAccionDinamico = `<a href="${urlWA}" target="_blank" onclick="confirmarPagoYPreparar('${pedido.idPedido}')" style="background: #e67e22; color: white; padding: 8px 12px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: bold; text-transform: uppercase; display: inline-block; white-space: nowrap;">💬 Confirmar Pago</a>`;
 
             } else if (estadoActual.toLowerCase() === 'despachado') {
                 const productosCodificados = encodeURIComponent(detalleProductosMensaje);
-                botonAccionDinamico = `<button onclick="notificarEnvioYFinalizarConDatos('${pedido.idPedido}', '${pedido.cliente}', '${pedido.telefono || ''}', '${totalNetoPedido}', '${productosCodificados}')" style="background: #3498db; color: white; padding: 8px 12px; border-radius: 6px; border: none; cursor: pointer; font-size: 11px; font-weight: bold; text-transform: uppercase; display: inline-block;">🚀 Notificar Envío</button>`;
+                botonAccionDinamico = `<button onclick="notificarEnvioYFinalizarConDatos('${pedido.idPedido}', '${pedido.cliente}', '${pedido.telefono || ''}', '${totalNetoPedido}', '${productosCodificados}')" style="background: #3498db; color: white; padding: 8px 12px; border-radius: 6px; border: none; cursor: pointer; font-size: 11px; font-weight: bold; text-transform: uppercase; display: inline-block; white-space: nowrap;">🚀 Notificar Envío</button>`;
 
             } else {
-                botonAccionDinamico = `<span style="background: #27ae60; color: white; padding: 6px 10px; border-radius: 6px; font-weight: bold; font-size: 10px; text-transform: uppercase; display: inline-block;">🏁 VENTA FINALIZADA</span>`;
+                botonAccionDinamico = `<span style="background: #27ae60; color: white; padding: 6px 10px; border-radius: 6px; font-weight: bold; font-size: 10px; text-transform: uppercase; display: inline-block; white-space: nowrap;">🏁 VENTA FINALIZADA</span>`;
             }
 
             tabla.innerHTML += `
@@ -474,8 +821,9 @@ async function cargarPedidosAdmin() {
                         <span style="background: ${colorEstado}; color: white; padding: 3px 8px; border-radius: 12px; font-size: 10px; font-weight: bold; text-transform: uppercase;">${estadoActual}</span>
                     </td>
                     <td style="padding: 10px; text-align: center;">
-                        <div style="display: flex; gap: 6px; justify-content: center; align-items: center;">
+                        <div style="display: flex; gap: 6px; justify-content: center; align-items: center; flex-wrap: wrap;">
                             ${botonAccionDinamico}
+                            ${btnRecibo}
                         </div>
                     </td>
                 </tr>
@@ -529,8 +877,9 @@ async function cargarVentasBanner(tiendaFiltro = 'glow') {
     }
 }
 
+
 // ==========================================
-// GESTIÓN DE INVENTARIO POR TIENDA
+// GESTIÓN DE INVENTARIO POR TIENDA (Ordenada alfabéticamente por categoría)
 // ==========================================
 async function obtenerInventario(tiendaFiltro = 'glow') {
     try {
@@ -539,35 +888,90 @@ async function obtenerInventario(tiendaFiltro = 'glow') {
             inventarioGlobalCache = await respuesta.json();
         }
 
-        const cuerpoTabla = document.getElementById('tabla-inventario');
-        const tituloSeccion = document.getElementById('titulo-inventario-seccion');
+        // 💡 Seleccionamos dinámicamente la tabla según la tienda que se abrió
+        const idTabla = tiendaFiltro === 'glow' ? 'tabla-inventario-glow' : 'tabla-inventario-volk';
+        const cuerpoTabla = document.getElementById(idTabla);
+        
         if (!cuerpoTabla) return;
         cuerpoTabla.innerHTML = '';
-
-        if (tituloSeccion) {
-            tituloSeccion.innerText = tiendaFiltro === 'glow' ? '📦 Inventario Actual: Glow' : '📦 Inventario Actual: Volk';
-        }
 
         const productosFiltrados = inventarioGlobalCache.filter(prod => {
             const tiendaProd = prod.tienda ? prod.tienda.toLowerCase() : 'glow';
             return tiendaProd === tiendaFiltro.toLowerCase();
         });
 
+        // 💡 1. VALIDAR SI ESTÁ VACÍO PRIMERO
         if (productosFiltrados.length === 0) {
+            // Actualizamos el contador en 0 por si acaso
+            const idContador = tiendaFiltro === 'glow' ? 'contador-glow' : 'contador-volk';
+            const spanContador = document.getElementById(idContador);
+            if (spanContador) spanContador.innerText = `Total: 0 unds`;
+
             cuerpoTabla.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#95a5a6; padding: 20px;">No hay mercancía registrada en esta tienda.</td></tr>`;
             return;
         }
 
-        let costoTotalInventario = 0;
+        // 💡 2. SUMAR LAS UNIDADES REALES DE STOCK (El .reduce() de las existencias)
+        const totalUnidades = productosFiltrados.reduce((acumulador, prod) => {
+            const stockActual = prod.stock !== undefined ? parseInt(prod.stock) : 0;
+            return acumulador + stockActual;
+        }, 0);
+
+        // Actualizamos el contador en la interfaz con las unidades reales
+        const idContador = tiendaFiltro === 'glow' ? 'contador-glow' : 'contador-volk';
+        const spanContador = document.getElementById(idContador);
+        if (spanContador) {
+            spanContador.innerText = `Total: ${totalUnidades} unds`;
+        }
+
+        // 💡 3. ORDENAMIENTO ALFABÉTICO POR CATEGORÍA (Y secundariamente por nombre)
+        productosFiltrados.sort((a, b) => {
+            const catA = (a.categoria || '').toLowerCase().trim();
+            const catB = (b.categoria || '').toLowerCase().trim();
+            
+            if (catA < catB) return -1;
+            if (catA > catB) return 1;
+            
+            // Si tienen la misma categoría, los ordena alfabéticamente por nombre
+            const nombreA = (a.nombre || '').toLowerCase().trim();
+            const nombreB = (b.nombre || '').toLowerCase().trim();
+            return nombreA.localeCompare(nombreB);
+        });
 
         productosFiltrados.forEach(prod => {
+                        // 💡 Limpiamos el nombre para que no se repita la categoría
+            let nombreLimpio = (prod.nombre || '').trim();
+            nombreLimpio = nombreLimpio.replace(/^aretes\s+arete\s+/i, 'Arete ');
+            nombreLimpio = nombreLimpio.replace(/^pulseras\s+pulsera\s+/i, 'Pulsera ');
+            nombreLimpio = nombreLimpio.replace(/^anillos\s+anillo\s+/i, 'Anillo ');
+            nombreLimpio = nombreLimpio.replace(/^cadenas\s+cadena\s+/i, 'Cadena ');
+            nombreLimpio = nombreLimpio.replace(/^juegos\s+juego\s+/i, 'Juego ');
+            nombreLimpio = nombreLimpio.replace(/^relojes?\s+reloj\s+/i, 'Reloj ');
+
+            // VOLK: quita categoría/estado si viene duplicado O pegado al inicio en la tabla
+            nombreLimpio = nombreLimpio.replace(/^(segunda\s*mano|segundamano)\s+(segunda\s*mano|segundamano)\s+/i, 'Segunda mano ');
+            nombreLimpio = nombreLimpio.replace(/^nuevo\s+nuevo\s+/i, 'Nuevo ');
+            nombreLimpio = nombreLimpio.replace(/^infantil\s+infantil\s+/i, 'Infantil ');
+
+            if (tiendaFiltro.toLowerCase() === 'volk') {
+                const catProd = (prod.categoria || '').trim();
+                if (catProd) {
+                    const catEsc = catProd.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                    nombreLimpio = nombreLimpio.replace(new RegExp(`^${catEsc}[\\s\\-:|]+`, 'i'), '').trim();
+                }
+                nombreLimpio = nombreLimpio.replace(/^(segunda\s*mano|segundamano|nuevo|infantil)[\s\-:|]+/i, '').trim();
+                if (/^[a-z][A-Z]{2,}$/.test(nombreLimpio)) {
+    nombreLimpio = nombreLimpio.charAt(0).toUpperCase() + nombreLimpio.slice(1).toLowerCase();
+}
+
+            }
+
             let colorStock = '#27ae60';
             if (prod.stock <= 0) colorStock = '#e74c3c';
             else if (prod.stock <= 2) colorStock = '#c0392b';
 
             const costo = prod.costo || 0;
             const stockActual = prod.stock !== undefined ? prod.stock : 0;
-            costoTotalInventario += (costo * stockActual);
 
             const valorIndividual = parseInt(prod.descIndividual || 0);
             const valorMasivo = parseInt(prod.descuento || 0);
@@ -579,12 +983,12 @@ async function obtenerInventario(tiendaFiltro = 'glow') {
 
             cuerpoTabla.innerHTML += `
                 <tr>
-                    <td style="font-weight: bold; color: #34495e;">${prod.nombre}</td>
-                    <td>$${costo.toLocaleString('es-CO')}</td>
-                    <td>$${(prod.precioVenta || prod.precio || 0).toLocaleString('es-CO')}</td>
-                    <td>${etiquetaDescuento}</td>
-                    <td style="color: ${colorStock};">${stockActual} unds</td>
-                    <td style="display: flex; flex-direction: column; gap: 5px; align-items: center;">
+                    <td style="font-weight: bold; color: #34495e; padding: 10px;">${nombreLimpio}</td>
+                    <td style="padding: 10px;">$${costo.toLocaleString('es-CO')}</td>
+                    <td style="padding: 10px;">$${(prod.precioVenta || prod.precio || 0).toLocaleString('es-CO')}</td>
+                    <td style="padding: 10px;">${etiquetaDescuento}</td>
+                    <td style="color: ${colorStock}; padding: 10px; font-weight: bold;">${stockActual} unds</td>
+                    <td style="display: flex; flex-direction: column; gap: 5px; align-items: center; padding: 10px;">
                         <button class="btn-editar" onclick="editarProducto('${prod._id}')">✏️ Editar</button>
                         <button class="btn-eliminar" onclick="eliminarProducto('${prod._id}')">❌ Eliminar</button>
                     </td>
@@ -652,95 +1056,130 @@ async function notificarEnvioYFinalizarConDatos(id, cliente, telefono, totalNeto
 }
 
 // ==========================================
-// REGISTRO DE VENTA DIRECTO POR TIENDA (SINCRONIZADO CON LA TABLA)
+// REGISTRO DE VENTA DIRECTO POR TIENDA (MODAL CON SCROLL)
 // ==========================================
 async function registrarVentaTienda(tiendaElegida) {
     try {
-        // 1. Llamamos a la misma API de inventario de administrador
         const resInv = await fetch('/api/productos?admin=true'); 
         if (!resInv.ok) {
-            alert("No se pudo cargar el inventario.");
+            Swal.fire("Error", "No se pudo cargar el inventario.", "error");
             return;
         }
         
         const todosLosProductos = await resInv.json();
         
-        // 2. Usamos exactamente EL MISMO FILTRO que usa la tabla de tu admin
         const productos = todosLosProductos.filter(prod => {
             const tiendaProd = prod.tienda ? prod.tienda.toLowerCase().trim() : 'glow';
             return tiendaProd === tiendaElegida.toLowerCase().trim();
         });
 
         if (!productos || productos.length === 0) {
-            alert(`No hay productos registrados en esta tienda (${tiendaElegida.toUpperCase()}).`);
+            Swal.fire("Atención", `No hay productos registrados en esta tienda (${tiendaElegida.toUpperCase()}).`, "info");
             return;
         }
 
-        // 3. Armamos la lista con los productos reales de esa tienda
-        let listaTexto = `VENTA EXTERNA - ${tiendaElegida.toUpperCase()}\nElige el número del producto:\n\n`;
+        // Armamos las opciones para un select desplegable con scroll o una lista bonita
+        let opcionesHtml = '<option value="0">-- Artículo Externo / Libre --</option>';
         productos.forEach((p, index) => {
             let stockActual = p.stock !== undefined ? p.stock : (p.disponibles || 0);
             let precioActual = p.precioVenta || p.precio || 0;
-            listaTexto += `${index + 1}. ${p.nombre} - Stock: ${stockActual} - Precio: $${precioActual}\n`;
+            opcionesHtml += `<option value="${index + 1}">${p.nombre} (Stock: ${stockActual} - $${precioActual.toLocaleString()})</option>`;
         });
-        
-        listaTexto += `\n(O escribe '0' para un artículo externo)`;
 
-        const seleccionIndex = prompt(listaTexto);
-        if (seleccionIndex === null || seleccionIndex.trim() === "") return;
+        // Usamos SweetAlert2 con un selector desplegable gigante y con scroll
+        const { value: valorIngresado } = await Swal.fire({
+            title: `VENTA EXTERNA - ${tiendaElegida.toUpperCase()}`,
+            html: `
+                <p style="font-size: 13px; color: #666; margin-bottom: 10px;">Elige el producto del inventario:</p>
+                <select id="swal-input-producto" class="swal2-select" style="width: 90%; max-height: 200px; font-size: 14px;">
+                    ${opcionesHtml}
+                </select>
+            `,
+            focusConfirm: false,
+            showCancelButton: true,
+            confirmButtonText: 'Continuar',
+            cancelButtonText: 'Cancelar',
+            preConfirm: () => {
+                return document.getElementById('swal-input-producto').value;
+            }
+        });
+
+        if (valorIngresado === undefined) return;
 
         let datosVenta = {};
-        const valorIngresado = seleccionIndex.trim();
 
-        if (isNaN(valorIngresado) || valorIngresado === "0") {
-            const nombreLibre = (isNaN(valorIngresado) && valorIngresado !== "0") ? valorIngresado : prompt("Nombre del artículo:");
-            if (!nombreLibre) return;
+        if (valorIngresado === "0") {
+            // Flujo para artículo libre
+            const { value: formValues } = await Swal.fire({
+                title: 'Artículo Externo / Libre',
+                html: `
+                    <input id="swal-nombre" class="swal2-input" placeholder="Nombre del artículo">
+                    <input id="swal-costo" type="number" class="swal2-input" placeholder="Costo" value="0">
+                    <input id="swal-precio" type="number" class="swal2-input" placeholder="Precio de venta">
+                    <input id="swal-cantidad" type="number" class="swal2-input" placeholder="Cantidad" value="1">
+                    <input id="swal-cliente" class="swal2-input" placeholder="Nombre del cliente" value="Venta Externa">
+                `,
+                focusConfirm: false,
+                showCancelButton: true,
+                preConfirm: () => {
+                    return {
+                        nombreLibre: document.getElementById('swal-nombre').value,
+                        costoLibre: document.getElementById('swal-costo').value,
+                        precioLibre: document.getElementById('swal-precio').value,
+                        cantidadLibre: document.getElementById('swal-cantidad').value,
+                        clienteLibre: document.getElementById('swal-cliente').value
+                    }
+                }
+            });
 
-            const costoLibre = prompt("Costo:", "0");
-            if (costoLibre === null) return;
-
-            const precioLibre = prompt("Precio de venta:", "0");
-            if (!precioLibre) return;
-
-            const cantidadLibre = prompt("Cantidad:", "1");
-            if (!cantidadLibre) return;
-
-            const clienteLibre = prompt("Nombre del cliente:", "Venta Externa");
+            if (!formValues || !formValues.nombreLibre || !formValues.precioLibre) return;
 
             datosVenta = {
                 esArticuloLibre: true,
-                nombreLibre,
-                costoLibre: Number(costoLibre),
-                precioLibre: Number(precioLibre),
-                cantidad: Number(cantidadLibre),
+                nombreLibre: formValues.nombreLibre,
+                costoLibre: Number(formValues.costoLibre),
+                precioLibre: Number(formValues.precioLibre),
+                cantidad: Number(formValues.cantidadLibre),
                 tipoVenta: "Venta Joyero / Externa",
-                cliente: clienteLibre || "Venta Externa",
-                tienda: tiendaElegida.toLowerCase() // 👈 Se va directo a su tienda
+                cliente: formValues.clienteLibre || "Venta Externa",
+                tienda: tiendaElegida.toLowerCase()
             };
         } else {
             const indexElegido = parseInt(valorIngresado) - 1;
-            
-            if (indexElegido < 0 || indexElegido >= productos.length) {
-                alert("Selección inválida.");
-                return;
-            }
-
             const productoSeleccionado = productos[indexElegido];
-            const nombreCliente = prompt("Nombre del cliente:", "Cliente Presencial");
-            if (!nombreCliente) return;
-
             let stockDisponible = productoSeleccionado.stock !== undefined ? productoSeleccionado.stock : (productoSeleccionado.disponibles || 0);
-            const cantidadVendida = parseInt(prompt(`Cantidad vendida (Stock: ${stockDisponible}):`, "1"));
-            if (!cantidadVendida || cantidadVendida <= 0) return;
+
+            // Pedimos cliente y cantidad mediante SweetAlert2
+            const { value: datosForm } = await Swal.fire({
+                title: productoSeleccionado.nombre,
+                html: `
+                    <p style="font-size: 13px; color: #666;">Stock disponible: ${stockDisponible}</p>
+                    <input id="swal-cliente" class="swal2-input" placeholder="Nombre del cliente" value="Cliente Presencial">
+                    <input id="swal-cantidad" type="number" class="swal2-input" placeholder="Cantidad vendida" value="1" min="1" max="${stockDisponible}">
+                `,
+                focusConfirm: false,
+                showCancelButton: true,
+                preConfirm: () => {
+                    return {
+                        cliente: document.getElementById('swal-cliente').value,
+                        cantidad: document.getElementById('swal-cantidad').value
+                    }
+                }
+            });
+
+            if (!datosForm || !datosForm.cantidad) return;
 
             datosVenta = {
                 productoId: productoSeleccionado._id,
-                cantidad: cantidadVendida,
+                cantidad: parseInt(datosForm.cantidad),
                 tipoVenta: "Venta Física / Externa",
-                cliente: nombreCliente,
-                tienda: tiendaElegida.toLowerCase() // 👈 Se va directo a su tienda
+                cliente: datosForm.cliente || "Cliente Presencial",
+                tienda: tiendaElegida.toLowerCase()
             };
         }
+
+        // Enviamos la venta al servidor
+        Swal.fire({ title: 'Registrando venta...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
 
         const res = await fetch('/api/registrar-venta', {
             method: 'POST',
@@ -751,65 +1190,18 @@ async function registrarVentaTienda(tiendaElegida) {
         const resultado = await res.json();
 
         if (res.ok && resultado.exito) {
-            alert("¡Venta registrada con éxito!");
-            location.reload(); 
+            Swal.fire("¡Éxito!", "¡Venta registrada con éxito!", "success").then(() => {
+                location.reload();
+            });
         } else {
-            alert("Error: " + (resultado.mensaje || "No se pudo registrar."));
+            Swal.fire("Error", resultado.mensaje || "No se pudo registrar.", "error");
         }
 
     } catch (error) {
         console.error("Error:", error);
-        alert("Error de red.");
+        Swal.fire("Error", "Error de red o en el sistema.", "error");
     }
 }
-
-document.getElementById('formulario-admin').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    
-    const idEdicion = document.getElementById('edit-product-id').value.trim();
-    const datosFormulario = new FormData(e.target);
-    
-    let url = '/api/productos';
-    let method = 'POST'; 
-    
-    if (idEdicion) {
-        url = '/api/productos/editar'; 
-        datosFormulario.append('id', idEdicion); 
-    }
-    
-    try {
-        Swal.fire({ 
-            title: idEdicion ? 'Actualizando producto...' : 'Guardando...', 
-            allowOutsideClick: false, 
-            didOpen: () => Swal.showLoading() 
-        });
-        
-        const respuesta = await fetch(url, {
-            method: method,
-            body: datosFormulario
-        });
-        
-        const resultado = await respuesta.json().catch(() => ({}));
-
-        if (respuesta.ok && resultado.exito) {
-            Swal.fire({ 
-                title: idEdicion ? '¡Actualizado con éxito!' : '¡Guardado con éxito!', 
-                icon: 'success' 
-            });
-            limpiarFormularioAdmin(); 
-            obtenerInventario('glow');     
-            cargarVentasBanner('glow');
-        } else {
-            Swal.fire({ 
-                title: resultado.mensaje || 'Error al procesar la solicitud', 
-                icon: 'error' 
-            });
-        }
-    } catch (error) { 
-        console.error("Error en submit:", error); 
-        Swal.fire({ title: 'Error de conexión', icon: 'error' });
-    }
-});
 
 async function eliminarProducto(id) {
     if (!confirm("¿Borrar producto?")) return;
@@ -960,6 +1352,65 @@ function limpiarFormularioAdmin() {
     }
 }
 
+// ==========================================
+// MANEJADOR DEL FORMULARIO DE ADMINISTRACIÓN (GUARDAR / EDITAR)
+// ==========================================
+document.getElementById('formulario-admin').addEventListener('submit', async (e) => {
+    e.preventDefault(); // Evita que la página se recargue sola
+    
+    const idEdicion = document.getElementById('edit-product-id').value.trim();
+    const datosFormulario = new FormData(e.target);
+    
+    let url = '/api/productos';
+    let method = 'POST'; 
+    
+    // Si hay un ID guardado, cambiamos la ruta a editar y le adjuntamos el ID
+    if (idEdicion) {
+        url = '/api/productos/editar'; 
+        datosFormulario.append('id', idEdicion); 
+    }
+    
+    try {
+        Swal.fire({ 
+            title: idEdicion ? 'Actualizando producto...' : 'Guardando...', 
+            allowOutsideClick: false, 
+            didOpen: () => Swal.showLoading() 
+        });
+        
+        const respuesta = await fetch(url, {
+            method: method,
+            body: datosFormulario
+        });
+        
+        const resultado = await respuesta.json().catch(() => ({}));
+
+        if (respuesta.ok && resultado.exito) {
+            Swal.fire({ 
+                title: idEdicion ? '¡Actualizado con éxito!' : '¡Guardado con éxito!', 
+                icon: 'success' 
+            });
+            limpiarFormularioAdmin(); 
+            
+            // Recargamos los inventarios para ver los cambios de inmediato en la tabla
+            if (typeof obtenerInventario === 'function') {
+                obtenerInventario('glow');    
+                obtenerInventario('volk');
+            }
+            if (typeof cargarVentasBanner === 'function') {
+                cargarVentasBanner('glow');
+            }
+        } else {
+            Swal.fire({ 
+                title: resultado.mensaje || 'Error al procesar la solicitud', 
+                icon: 'error' 
+            });
+        }
+    } catch (error) { 
+        console.error("Error en submit:", error); 
+        Swal.fire({ title: 'Error de conexión', icon: 'error' });
+    }
+});
+
 function verGuiaEnvio(cliente, tel, dir, total) {
     alert(`📋 DATOS DE ENVIO:\n\nDESTINATARIO: ${cliente}\nTELEFONO: ${tel}\nDIRECCION: ${dir}\nTOTAL NETO A COBRAR: $${parseInt(total).toLocaleString('es-CO')} COP`);
 }
@@ -1022,6 +1473,313 @@ async function actualizarCategoriasOferta() {
 
 // Escuchar el cambio en el selector de tienda
 document.getElementById('tienda-oferta')?.addEventListener('change', actualizarCategoriasOferta);
+
+
+// Al cargar la página, traemos por defecto el inventario y ventas de Glow
+window.addEventListener('DOMContentLoaded', () => {
+    obtenerInventario('glow');
+    cargarVentasBanner('glow');
+});
+
+
+
+function limpiarNombreCatalogo(nombre = '', categoria = '') {
+    let texto = String(nombre).trim()
+        // GLOW
+        .replace(/^aretes\s+arete\s+/i, 'Arete ')
+        .replace(/^pulseras\s+pulsera\s+/i, 'Pulsera ')
+        .replace(/^anillos\s+anillo\s+/i, 'Anillo ')
+        .replace(/^cadenas\s+cadena\s+/i, 'Cadena ')
+        .replace(/^juegos\s+juego\s+/i, 'Juego ')
+        .replace(/^relojes?\s+reloj\s+/i, 'Reloj ')
+        // VOLK: duplicados
+        .replace(/^(segunda\s*mano|segundamano)\s+(segunda\s*mano|segundamano)\s+/i, 'Segunda mano ')
+        .replace(/^nuevo\s+nuevo\s+/i, 'Nuevo ')
+        .replace(/^infantil\s+infantil\s+/i, 'Infantil ');
+
+    // VOLK: quita categoría/estado al inicio en el catálogo
+    const cat = String(categoria).trim();
+    if (cat) {
+        const catEsc = cat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        texto = texto.replace(new RegExp(`^${catEsc}[\\s\\-:|]+`, 'i'), '').trim();
+    }
+    texto = texto.replace(/^(segunda\s*mano|segundamano|nuevo|infantil)[\s\-:|]+/i, '').trim();
+
+    if (!texto) return String(nombre).trim();
+
+    if (/^[a-z][A-Z]{2,}$/.test(texto)) {
+        texto = texto.charAt(0).toUpperCase() + texto.slice(1).toLowerCase();
+    }
+
+    return texto;
+}
+
+
+
+function ordenarProductosCatalogo(lista = []) {
+    return [...lista].sort((a, b) => {
+        const catA = (a.categoria || '').toLowerCase().trim();
+        const catB = (b.categoria || '').toLowerCase().trim();
+
+        const cmpCat = catA.localeCompare(catB, 'es', { sensitivity: 'base' });
+        if (cmpCat !== 0) return cmpCat;
+
+        const nombreA = (a.nombre || '').toLowerCase().trim();
+        const nombreB = (b.nombre || '').toLowerCase().trim();
+        return nombreA.localeCompare(nombreB, 'es', { sensitivity: 'base' });
+    });
+}
+
+function poblarCategoriasCatalogoPDF() {
+    const select = document.getElementById('categoria-catalogo-pdf');
+    if (!select) return;
+
+    const tienda = (document.getElementById('tienda-catalogo-pdf')?.value || 'glow').toLowerCase();
+    const categorias = [...new Set(
+        (Array.isArray(inventarioGlobalCache) ? inventarioGlobalCache : [])
+            .filter(p => (p.tienda || 'glow').toLowerCase() === tienda)
+            .map(p => (p.categoria || '').trim())
+            .filter(Boolean)
+    )];
+
+    select.innerHTML = '<option value="todos">Todas las categorías</option>' +
+        categorias.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+}
+
+function poblarCategoriasCatalogoPDF() {
+    const select = document.getElementById('categoria-catalogo-pdf');
+    if (!select) return;
+
+    const tienda = (document.getElementById('tienda-catalogo-pdf')?.value || 'glow').toLowerCase();
+    const categorias = [...new Set(
+        (Array.isArray(inventarioGlobalCache) ? inventarioGlobalCache : [])
+            .filter(p => (p.tienda || 'glow').toLowerCase() === tienda)
+            .map(p => (p.categoria || '').trim())
+            .filter(Boolean)
+    )];
+
+    select.innerHTML = '<option value="todos">Todas las categorías</option>' +
+        categorias.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+}
+
+
+async function generarCatalogoPDF() {
+    let wrapper = null;
+    let estiloAnterior = '';
+    let elemento = null;
+
+    try {
+        if (typeof html2pdf === 'undefined') {
+            Swal.fire('Falta librería', 'No se cargó html2pdf.js en el <head> del admin.', 'error');
+            return;
+        }
+
+        const html2canvasFn = window.html2canvas;
+        const jsPDFClass = window.jspdf?.jsPDF;
+
+        if (!html2canvasFn || !jsPDFClass) {
+            Swal.fire('Falta librería', 'Verifica html2canvas y jspdf en el <head>.', 'error');
+            return;
+        }
+
+        if (!inventarioGlobalCache || inventarioGlobalCache.length === 0) {
+            const resp = await fetch('/api/productos?admin=true');
+            inventarioGlobalCache = await resp.json();
+        }
+
+        const tienda = (document.getElementById('tienda-catalogo-pdf')?.value || 'glow').toLowerCase();
+
+        const productosFiltrados = inventarioGlobalCache.filter(prod => {
+            const tiendaProd = (prod.tienda || 'glow').toLowerCase();
+            const stock = prod.stock !== undefined ? parseInt(prod.stock) : parseInt(prod.cantidadStock || 0);
+            return tiendaProd === tienda && stock > 0;
+        });
+
+        const productos = ordenarProductosCatalogo(productosFiltrados);
+
+        if (productos.length === 0) {
+            Swal.fire('Sin productos', 'No hay artículos disponibles para ese filtro.', 'info');
+            return;
+        }
+
+        const grid = document.getElementById('grid-catalogo-pdf');
+        const titulo = document.getElementById('titulo-catalogo-pdf');
+        const subtitulo = document.getElementById('subtitulo-catalogo-pdf');
+
+        const nombreTienda = tienda === 'volk' ? 'VOLK' : 'GLOW BY MAR';
+
+        titulo.textContent = nombreTienda;
+        subtitulo.textContent = 'CATÁLOGO COMPLETO';
+
+        const porPagina = 9;
+        grid.style.display = 'block';
+        grid.innerHTML = '';
+
+        // Helper para insignias y estilo de VOLK en el PDF
+        const obtenerBadgeVolk = (categoria = '') => {
+            const cat = String(categoria).toLowerCase().trim();
+            if (cat.includes('infantil')) {
+                return {
+                    icono: '🧸',
+                    bordeTarjeta: '2px dashed #e6b8c7',
+                    fondoTarjeta: '#fff9fb',
+                    bordeBadge: '#e6b8c7'
+                };
+            }
+            if (cat.includes('nuevo')) {
+                return {
+                    icono: '🏷️',
+                    bordeTarjeta: '1px solid #E5D5C5',
+                    fondoTarjeta: '#fff',
+                    bordeBadge: '#d4b483'
+                };
+            }
+            if (cat.includes('segunda')) {
+                return {
+                    icono: '♻️',
+                    bordeTarjeta: '1px solid #E5D5C5',
+                    fondoTarjeta: '#fff',
+                    bordeBadge: '#9bc4a2'
+                };
+            }
+            return {
+                icono: '',
+                bordeTarjeta: '1px solid #E5D5C5',
+                fondoTarjeta: '#fff',
+                bordeBadge: '#E5D5C5'
+            };
+        };
+
+        for (let i = 0; i < productos.length; i += porPagina) {
+            const lote = productos.slice(i, i + porPagina);
+            const paginaDiv = document.createElement('div');
+            paginaDiv.style.cssText = `
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 12px;
+                width: 100%;
+                box-sizing: border-box;
+                overflow: hidden;
+            `;
+
+            lote.forEach(prod => {
+                // 1. Pasamos categoría para limpiar prefijos en VOLK
+                const nombreLimpio = limpiarNombreCatalogo(prod.nombre || 'Accesorio', prod.categoria || '');
+
+                // 2. Badge solo en VOLK (GLOW queda tal cual)
+                const badge = tienda === 'volk'
+                    ? obtenerBadgeVolk(prod.categoria)
+                    : { icono: '', bordeTarjeta: '1px solid #E5D5C5', fondoTarjeta: '#fff', bordeBadge: '#E5D5C5' };
+
+                const precioBase = Number(prod.precioVenta || prod.precio || 0);
+                const desc = parseInt(prod.descIndividual || prod.descuento || 0);
+                const precioFinal = desc > 0 ? Math.round(precioBase * (1 - desc / 100)) : precioBase;
+                const imgUrl = prod.imagen || prod.foto || '';
+
+                const badgeHtml = badge.icono
+                    ? `<span style="position:absolute; top:8px; right:8px; width:28px; height:28px; border-radius:50%; background:#ffffff; border:1px solid ${badge.bordeBadge}; display:flex; align-items:center; justify-content:center; font-size:14px; line-height:1; box-shadow:0 2px 5px rgba(0,0,0,0.12);">${badge.icono}</span>`
+                    : '';
+
+                paginaDiv.innerHTML += `
+                    <div style="border: ${badge.bordeTarjeta}; border-radius: 10px; padding: 10px; text-align: center; background: ${badge.fondoTarjeta}; box-sizing: border-box; min-width: 0; break-inside: avoid; page-break-inside: avoid;">
+                        ${imgUrl
+                            ? `<div style="position:relative; width:100%; aspect-ratio:1/1; background:#FAF6F2; border-radius:8px; margin-bottom:8px; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+                                   <img src="${imgUrl}" crossorigin="anonymous" onerror="this.removeAttribute('crossorigin'); this.onerror=null;" style="max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; display:block;">
+                                   ${badgeHtml}
+                               </div>`
+                            : `<div style="position:relative; width:100%; aspect-ratio:1/1; background:#FAF6F2; border-radius:8px; margin-bottom:8px; display:flex; align-items:center; justify-content:center; color:#999; font-size:12px;">
+                                   Sin foto
+                                   ${badgeHtml}
+                               </div>`
+                        }
+
+                        <div style="display:block; font-weight:600; font-size:12px; color:#111; margin-bottom:4px;">
+                            ${nombreLimpio}
+                        </div>
+                        <div style="font-weight:700; font-size:13px; color:#6A3005;">
+                            $${precioFinal.toLocaleString('es-CO')} COP ${desc > 0 ? `<small style="color:#e67e22;">(${desc}% OFF)</small>` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+
+            grid.appendChild(paginaDiv);
+        }
+
+        Swal.fire({ title: 'Generando PDF...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+        elemento = document.getElementById('plantilla-catalogo-pdf');
+        const imgs = Array.from(elemento.querySelectorAll('img'));
+        await Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => {
+            img.onload = res;
+            img.onerror = res;
+        })));
+
+        wrapper = elemento.parentElement;
+        estiloAnterior = wrapper.style.cssText;
+
+        wrapper.style.cssText = 'position: fixed; left: 0; top: 0; width: 680px; opacity: 0; pointer-events: none; z-index: -9999; overflow: visible;';
+        elemento.style.boxSizing = 'border-box';
+        window.scrollTo(0, 0);
+
+        const paginas = Array.from(grid.children);
+        const pdfDoc = new jsPDFClass({ unit: 'mm', format: 'letter', orientation: 'portrait' });
+        const margenMm = 8;
+        const anchoUtilMm = pdfDoc.internal.pageSize.getWidth() - margenMm * 2;
+        const altoUtilMm = pdfDoc.internal.pageSize.getHeight() - margenMm * 2;
+
+        for (let i = 0; i < paginas.length; i++) {
+            const canvas = await html2canvasFn(paginas[i], {
+                scale: 2,
+                useCORS: true,
+                allowTaint: false,
+                scrollX: 0,
+                scrollY: 0,
+                backgroundColor: '#FFFDF9'
+            });
+
+            const imgData = canvas.toDataURL('image/jpeg', 0.92);
+            const yEncabezadoMm = margenMm + 10;
+            const altoDisponibleMm = altoUtilMm - 14;
+            const escala = Math.min(anchoUtilMm / canvas.width, altoDisponibleMm / canvas.height);
+            const anchoFinalMm = canvas.width * escala;
+            const altoFinalMm = canvas.height * escala;
+            const xMm = (pdfDoc.internal.pageSize.getWidth() - anchoFinalMm) / 2;
+
+            if (i > 0) pdfDoc.addPage();
+
+            pdfDoc.setFontSize(13);
+            pdfDoc.setTextColor(106, 48, 5);
+            pdfDoc.text(`${nombreTienda} — ${subtitulo.textContent}`, pdfDoc.internal.pageSize.getWidth() / 2, margenMm + 4, { align: 'center' });
+
+            pdfDoc.addImage(imgData, 'JPEG', xMm, yEncabezadoMm, anchoFinalMm, altoFinalMm);
+
+            pdfDoc.setFontSize(8.5);
+            pdfDoc.setTextColor(120, 120, 120);
+            pdfDoc.text(
+                `Página ${i + 1} de ${paginas.length} • Precios en COP`,
+                pdfDoc.internal.pageSize.getWidth() / 2,
+                pdfDoc.internal.pageSize.getHeight() - 4,
+                { align: 'center' }
+            );
+        }
+
+        const nombreMarcaArchivo = tienda === 'volk' ? 'volk' : 'glow';
+        pdfDoc.save(`catalogo-${nombreMarcaArchivo}.pdf`);
+
+    } catch (err) {
+        console.error('Error generando PDF:', err);
+        Swal.fire('Error', err.message || 'No se pudo generar el PDF.', 'error');
+    } finally {
+        if (wrapper) {
+            wrapper.style.cssText = estiloAnterior;
+        }
+        Swal.close();
+    }
+}
+
+
+
 
 </script>
 

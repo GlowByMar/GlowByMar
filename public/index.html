@@ -9,6 +9,63 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     
 <style>
+    /* =========================================================================
+       🎨 1. PALETAS MAESTRAS DE VARIABLES (¡Aquí cambias los colores de la noche a la mañana!)
+       ========================================================================= */
+    :root {
+        /* --- TEMA GLOW (Por defecto) --- */
+        --bg-principal: #ffffff;
+        --bg-tarjeta: linear-gradient(135deg, #ffffff 0%, #f7f4ed 100%);
+        --texto-principal: #6D3C1C;
+        --texto-oscuro: #111111;
+        --texto-secundario: #4a4a4a;
+        --color-categoria: #bfa3a7;
+        --color-boton: #6A3005;
+        --color-boton-hover: #C4923E;
+        --borde-tarjeta: rgba(109, 60, 28, 0.2);
+        --bg-navbar: #ffffff;
+        --borde-navbar: #eaeaea;
+        --bg-cinta: #fcf6f0;
+        --borde-cinta: #e8d5cc;
+        --texto-cinta: #5a4a42;
+        --bg-carrito: #CBAC85;
+        --texto-carrito: #ffffff;
+        --borde-carrito: #3e1e04;
+        --bg-mini-carrito: #f1d7be;
+        --borde-mini-carrito: #17381b;
+        --sombra-card: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04), inset 0 1px 1px 0 rgba(255, 255, 255, 0.9), inset 0 -2px 4px 0 rgba(0, 0, 0, 0.03);
+        --color-stock: #111111;
+        --color-info:#6A3005;
+    }
+
+    body.volk {
+        /* --- TEMA VOLK (Verde Oliva & Arena) --- */
+        --bg-principal: #F4F1EA;
+        --bg-tarjeta: #ffffff;
+        --texto-principal: #3B4238;
+        --texto-oscuro: #3B4238;
+        --texto-secundario: #5A6256;
+        --color-categoria: #7A8475;
+        --color-boton: #3B4238;
+        --color-boton-hover: #4A5245;
+        --borde-tarjeta: #DCD6CD;
+        --bg-navbar: #ffffff;
+        --borde-navbar: #DCD6CD;
+        --bg-cinta: #EFECE6;
+        --borde-cinta: #DCD6CD;
+        --texto-cinta: #3B4238;
+        --bg-carrito: #ffffff;
+        --texto-carrito: #3B4238;
+        --borde-carrito: #DCD6CD;
+        --bg-mini-carrito: #ffffff;
+        --borde-mini-carrito: #DCD6CD;
+        --sombra-card: 0 4px 15px rgba(59, 66, 56, 0.05);
+        --color-stock:#111111;
+    }
+
+    /* =========================================================================
+       🌐 2. ESTILOS BASE Y GENERALES
+       ========================================================================= */
     html, body {
         margin: 0 !important;
         padding: 0 !important;
@@ -16,40 +73,30 @@
         overflow-x: hidden;
     }
 
-    /* 🌟 1. ESTILOS POR DEFECTO PARA GLOW */
-    body, p, span, h1, h2, h3, h4, h5, h6, a, label, button {
-        color: #6D3C1C !important;
-    }
-
-    button, .btn-agregar {
-        color: #ffffff !important;
-    }
-
-    /* Tipografía elegante y variables de color */
     @import url('https://fonts.googleapis.com/css2?family=Lato:wght@300;400;600;700&display=swap');
     @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Playfair+Display:ital,wght@0,500;1,500&display=swap');
 
-    :root {
-        --color-oscuro: #111111;
-        --color-dorado: #d4af37;
-        --color-gris-claro: #f9f9f9;
-        --color-texto: #6D3C1C; 
-    }
-
     body { 
         font-family: 'Lato', sans-serif; 
-        background: #ffffff;
+        background: var(--bg-principal);
         background-attachment: fixed;
         letter-spacing: 0.5px;
         margin: 0; 
         padding-top: 80px; 
-        color: var(--color-texto);
+        color: var(--texto-principal);
+        transition: background 0.3s ease, color 0.3s ease;
     }
 
-    /* Navbar Premium */
+    p, span, h1, h2, h3, h4, h5, h6, a, label {
+        color: var(--texto-principal);
+    }
+
+    /* =========================================================================
+       🧭 3. NAVBAR Y HEADER
+       ========================================================================= */
     .navbar {
-        background: #ffffff;
-        border-bottom: 1px solid #eaeaea;
+        background: var(--bg-navbar);
+        border-bottom: 1px solid var(--borde-navbar);
         padding: 15px 25px;
         position: relative;
         left: 0;
@@ -61,70 +108,53 @@
         box-shadow: 0 2px 10px rgba(0,0,0,0.05);
     }
 
-    /* 🛒 MINI EMERGENTE FLOTANTE (GLOW) */
-    .mini-carrito-dropdown {
-        display: none;            
-        position: fixed !important; 
-        bottom: 100px;              
-        right: 30px;              
-        background: #f1d7be;
-        border: 1px solid #382417;
-        border-radius: 15px;
-        box-shadow: 0 10px 30px #CBAC85;
-        z-index: 5000;            
-        width: 290px;
-        max-height: 400px;
-        overflow-y: auto;
-        padding: 12px;
+    .barra-superior-landing {
+        background: linear-gradient(to right, #F6E6D3, #E7C196, #B88654) !important;
+        color: #ffffff !important;
+    }
+    
+    body.volk .barra-superior-landing {
+        background: #3B4238 !important;
+        color: #F4F1EA !important;
+        border-bottom: 1px solid #4A5245 !important;
     }
 
-    .mini-carrito-dropdown.activo {
-        display: block !important;
+    body.volk .barra-superior-landing span,
+    body.volk .barra-superior-landing * {
+        color: #F4F1EA !important;
     }
 
-    .fila-mini-producto {
-        display: flex;
-        justify-content: space-between;
-        font-size: 12px;
-        color: #34495e;
-        padding: 8px 0;
-        border-bottom: 1px solid #f8f9fa;
+    .barra-superior-landing a {
+        background: transparent !important;
+        color: #3B4238 !important;
+        border: none !important;
+        width: 32px !important;
+        height: 32px !important;
+        padding: 0 !important;
+        border-radius: 50% !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-sizing: border-box !important;
     }
 
-    .btn-ver-carrito-completo {
-        background-color: #6A3005;
-        color: white;
-        border: none;
-        width: 100%;
-        padding: 11px;
-        margin-top: 12px;
-        border-radius: 5px;
-        font-weight: bold;
-        font-size: 12px;
-        cursor: pointer;
-        transition: background 0.2s;
-        text-transform: uppercase;
-        letter-spacing: 1px;
+    body.volk .barra-superior-landing a {
+        background: #f4e8c1 !important;
+        color: #3B4238 !important;
     }
 
-    .btn-ver-carrito-completo:hover {
-        background-color: #CBAC85;
+    .barra-superior-landing a:hover {
+        background: rgba(255, 255, 255, 0.15) !important;
     }
 
-    /* 💳 SECCIÓN COMPLETA DE REVISIÓN Y PAGO */
-    #seccion-carrito-completo {
-        display: none; 
-        margin: 40px auto;
-        background: white;
-        padding: 30px;
-        border-radius: 12px;
-        box-shadow: 0 4px 20px rgba(9, 6, 199, 0.04);
-        border: 1px solid #eaeaea;
-        width: 100%;
-        max-width: 900px;
-        box-sizing: border-box;
+    body.volk .barra-superior-landing a:hover {
+        background: #EFECE6 !important;
+        color: #3B4238 !important;
     }
 
+    /* =========================================================================
+       🛍️ 4. TARJETAS DE PRODUCTOS
+       ========================================================================= */
     .contenedor { 
         max-width: 1200px; 
         margin: 5px auto; 
@@ -148,16 +178,11 @@
     }
 
     .producto-card { 
-        background: linear-gradient(135deg, #ffffff 0%, #f7f4ed 100%) !important;
+        background: var(--bg-tarjeta) !important;
         border-radius: 16px !important; 
         overflow: hidden; 
-        /* Sombra 3D multicapa + bisel de luz superior interno */
-        box-shadow: 
-            0 10px 25px -5px rgba(0, 0, 0, 0.08), 
-            0 8px 10px -6px rgba(0, 0, 0, 0.04),
-            inset 0 1px 1px 0 rgba(255, 255, 255, 0.9), 
-            inset 0 -2px 4px 0 rgba(0, 0, 0, 0.03) !important;
-        border: 1px solid rgba(109, 60, 28, 0.2) !important;
+        box-shadow: var(--sombra-card) !important;
+        border: 1px solid var(--borde-tarjeta) !important;
         transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
         display: flex;
         flex-direction: column;
@@ -165,12 +190,7 @@
 
     .producto-card:hover { 
         transform: translateY(-8px); 
-        /* Sombra más amplia cuando el usuario pasa el mouse para simular que flota */
-        box-shadow: 
-            0 18px 35px -6px rgba(0, 0, 0, 0.12), 
-            0 10px 15px -6px rgba(0, 0, 0, 0.06),
-            inset 0 1px 1px 0 rgba(255, 255, 255, 1),
-            inset 0 -2px 4px 0 rgba(0, 0, 0, 0.04) !important; 
+        box-shadow: 0 18px 35px -6px rgba(0, 0, 0, 0.12), 0 10px 15px -6px rgba(0, 0, 0, 0.06), inset 0 1px 1px 0 rgba(255, 255, 255, 1), inset 0 -2px 4px 0 rgba(0, 0, 0, 0.04) !important; 
     }
 
     .producto-imagen-wrapper {
@@ -202,13 +222,14 @@
         display: flex;
         flex-direction: column;
         text-align: center;
+        
     }
 
     .producto-categoria {
         font-size: 10px;
         text-transform: uppercase;
         letter-spacing: 2px;
-        color: #bfa3a7; 
+        color: var(--color-categoria) !important;
         margin-bottom: 8px;
         font-weight: 600;
     }
@@ -217,13 +238,14 @@
         margin: 0 0 8px 0; 
         font-size: 19px;
         font-weight: 700;
-        color: var(--color-oscuro);
+        color: var(--texto-oscuro) !important;
         letter-spacing: 0.5px;
         font-style: italic;
+        color:var(--color-info) !important;
     }
 
     .producto-desc {
-        color: #4a4a4a;
+        color: var(--texto-secundario) !important;
         margin-bottom: 10px;
         font-size: 14px;
     }
@@ -234,13 +256,13 @@
         align-items: center;
         margin-top: 5px;
         padding-top: 10px;
-        border-top: 1px solid #f0f0f0;
+        border-top: 1px solid var(--borde-navbar);
     }
 
     .producto-precio { 
         font-size: 19px; 
         font-weight: 800;
-        color: #000;
+        color: var(--texto-oscuro) !important;
         letter-spacing: -0.5px;
     }
 
@@ -249,9 +271,25 @@
         font-weight: 600;
         text-transform: uppercase;
         letter-spacing: 0.5px;
+        color: var(--color-stock) !important;
     }
 
-     /*🛒 NUEVO BOTÓN CIRCULAR MINIMALISTA Y DISCRETO (ESTILO JOYERÍA) */
+        /* Estilo infantil sutil (solo VOLK) */
+    body.volk .producto-card.tarjeta-infantil {
+        background: #fffdf7 !important;
+        border: 2px dashed #f3c6d3 !important;
+        box-shadow: 0 6px 16px rgba(243, 198, 211, 0.35) !important;
+    }
+
+    body.volk .sticker-badge.infantil {
+        background: #fff3f7;
+        border: 1px solid #f3c6d3;
+    }
+
+
+    /* =========================================================================
+       🔘 5. BOTONES Y ACCIONES
+       ========================================================================= */
     .btn-agregar {
         position: absolute !important;
         bottom: 12px !important;
@@ -259,8 +297,8 @@
         width: 38px !important;
         height: 38px !important;
         padding: 0 !important;
-        border-radius: 50% !important; /* Círculo perfecto */
-        background-color: #6A3005 !important; /* Tono Glow por defecto */
+        border-radius: 50% !important;
+        background-color: var(--color-boton) !important;
         color: #ffffff !important;
         border: none !important;
         box-shadow: 0 4px 10px rgba(0,0,0,0.15) !important;
@@ -279,15 +317,15 @@
     }
 
     .btn-agregar:hover {
-        background-color: #C4923E !important; /* Brillo dorado al pasar el cursor */
+        background-color: var(--color-boton-hover) !important;
         transform: scale(1.12) !important;
-        box-shadow: 0 6px 15px rgba(196, 146, 62, 0.4) !important;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.3) !important;
     }
 
     .btn-agotado {
-        background-color: #CBAC85 !important;
-        color: #ffffff !important;
-        border: 1px solid #e6e6e6 !important;
+        background-color: var(--borde-tarjeta) !important;
+        color: var(--texto-principal) !important;
+        border: 1px solid var(--borde-navbar) !important;
         cursor: not-allowed !important;
         display: flex;
         justify-content: center;
@@ -296,13 +334,12 @@
         text-align: center;
         line-height: 1;
         padding: 5px;
-        word-wrap: break-word;
     }
 
     #boton-qr {
-        background-color: #f8f8fa;
-        border: 1px solid #d0ceda;
-        color: #3e4144;
+        background-color: var(--bg-tarjeta);
+        border: 1px solid var(--borde-tarjeta);
+        color: var(--texto-principal);
         padding: 8px 15px;
         border-radius: 5px;
         font-weight: 500;
@@ -310,28 +347,29 @@
         width: 100%;
         margin: 12px 0;
         text-align: center;
-        font-family: inherit;
         transition: background 0.3s;
     }
 
     #boton-qr:hover {
-        background-color: #e2e6ea;
+        background-color: var(--borde-navbar);
     }
 
-    /* 💎 ESTILOS DEL CARRITO FLOTANTE (GLOW) */
+    /* =========================================================================
+       🛒 6. CARRITO FLOTANTE Y DESPLEGABLE
+       ========================================================================= */
     .carrito-flotante {
         position: fixed;
         bottom: 75px;      
         right: 5px;      
-        background-color: #CBAC85; 
-        color: #ffffff;
-        border: 1px solid #3e1e04; 
+        background-color: var(--bg-carrito); 
+        color: var(--texto-carrito);
+        border: 1px solid var(--borde-carrito); 
         width: 60px;
         height: 60px;
         border-radius: 50px; 
         cursor: pointer;
         z-index: 4000;    
-        box-shadow: 0 4px 15px rgba(231, 4, 4, 0.2);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -340,9 +378,8 @@
 
     .carrito-flotante:hover {
         transform: scale(1.1) translateY(-3px); 
-        background-color: #CBAC85; 
-        color: #3e1e04;
-        box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4); 
+        background-color: var(--color-boton-hover); 
+        color: #ffffff;
     }
 
     .carrito-contenido {
@@ -354,8 +391,8 @@
         position: absolute;
         top: -12px;
         right: -12px;
-        background-color: #CBAC85; 
-        color: #1b3e04;
+        background-color: var(--color-boton); 
+        color: #ffffff;
         font-family: 'Montserrat', sans-serif;
         font-size: 11px;
         font-weight: 700;
@@ -365,33 +402,152 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        border: 2px solid #3e1e04;
-    }
-    
-    .ocultar-visualmente {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        padding: 0;
-        margin: -1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-        border: 0;
+        border: 0.5px solid var(--bg-principal);
     }
 
-    @media (max-width: 600px) {
-        #barra-ofertas {
-            font-size: 11px !important;    
-            letter-spacing: 1px !important; 
-            padding: 5px 2px !important;    
-        }
+    .mini-carrito-dropdown {
+        display: none;            
+        position: fixed !important; 
+        bottom: 100px;             
+        right: 30px;              
+        background: var(--bg-mini-carrito);
+        border: 1px solid var(--borde-mini-carrito);
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        z-index: 5000;            
+        width: 290px;
+        max-height: 400px;
+        overflow-y: auto;
+        padding: 12px;
     }
 
+    .mini-carrito-dropdown.activo {
+        display: block !important;
+    }
+
+    .fila-mini-producto {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        color: var(--texto-principal);
+        padding: 8px 0;
+        border-bottom: 1px solid var(--borde-navbar);
+    }
+
+    .btn-ver-carrito-completo {
+        background-color: var(--color-boton);
+        color: #ffffff;
+        border: none;
+        width: 100%;
+        padding: 11px;
+        margin-top: 12px;
+        border-radius: 5px;
+        font-weight: bold;
+        font-size: 12px;
+        cursor: pointer;
+        transition: background 0.2s;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .btn-ver-carrito-completo:hover {
+        background-color: var(--color-boton-hover);
+    }
+
+    .btn-cerrar-modal {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    background: transparent;
+    border: none;
+    font-size: 24px;
+    font-weight: bold;
+    color: var(--texto-principal);
+    cursor: pointer;
+    transition: transform 0.2s ease, color 0.2s ease;
+    z-index: 10;
+}
+
+.btn-cerrar-modal {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%; /* 👈 Esto lo vuelve un círculo perfecto */
+    background-color: var(--borde-tarjeta); /* Un fondo suave acorde a la paleta */
+    border: 1px solid var(--borde-navbar);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--texto-principal);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    z-index: 10;
+}
+
+.btn-cerrar-modal:hover {
+    background-color: var(--color-boton-hover); /* Cambia al color de hover de tus botones */
+    color: #ffffff; /* La X se vuelve blanca al pasar el cursor */
+    transform: scale(1.1);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+    /* =========================================================================
+       💳 7. SECCIÓN DE PAGO Y CHECKOUT (MODAL FLOTANTE CON FONDO OPACO)
+       ========================================================================= */
+       
+    /* Capa oscura de fondo (Overlay) para opacar la tienda cuando se abre el carrito */
+    #overlay-carrito {
+        display: none; /* Oculto por defecto */
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.6); /* Oscurece el fondo */
+        backdrop-filter: blur(4px); /* Efecto difuminado elegante estilo app */
+        z-index: 4999; /* Justo debajo del carrito flotante */
+    }
+
+    #seccion-carrito-completo {
+        display: none; /* Oculto por defecto */
+        position: fixed !important;
+        top: 50% !important;
+        left: 50% !important;
+        transform: translate(-50%, -50%) !important; /* Lo centra perfectamente en la pantalla */
+        background: var(--bg-tarjeta);
+        padding: 30px;
+        border-radius: 16px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+        border: 1px solid var(--borde-tarjeta);
+        width: 90%;
+        max-width: 650px; /* Un ancho cómodo para formulario y tabla */
+        max-height: 85vh; /* Evita que se salga de la pantalla verticalmente */
+        overflow-y: auto; /* Scroll interno si la factura es muy larga */
+        box-sizing: border-box;
+        z-index: 5000; /* Por encima de todo */
+        position: relative;
+    }
+
+    #seccion-carrito-completo input,
+    #seccion-carrito-completo select,
+    #seccion-carrito-completo textarea {
+        background-color: var(--bg-principal);
+        border: 1px solid var(--borde-tarjeta);
+        color: var(--texto-principal);
+    }
+
+    /* =========================================================================
+       ✨ 8. CINTA DE CUIDADOS Y STICKERS
+       ========================================================================= */
     .cinta-cuidados-container {
         width: 100%;
-        background-color: #fcf6f0;
-        border-top: 1px solid #e8d5cc;
-        border-bottom: 1px solid #e8d5cc;
+        background-color: var(--bg-cinta);
+        border-top: 1px solid var(--borde-cinta);
+        border-bottom: 1px solid var(--borde-cinta);
         overflow: hidden;
         white-space: nowrap;
         padding: 10px 0;
@@ -409,7 +565,7 @@
     .cinta-track span {
         display: inline-block;
         font-size: 13px;
-        color: #5a4a42;
+        color: var(--texto-cinta);
         font-weight: 500;
         padding-right: 50px;
     }
@@ -419,297 +575,52 @@
         100% { transform: translateX(-50%); }
     }
 
-
-    /* 🏷️ Estilos base por defecto para Glow */
-    .barra-superior-landing {
-        background: linear-gradient(to right, #F6E6D3, #E7C196, #B88654) !important;
-        color: #ffffff !important;
-    }
-    
-    /* 🏠 Botón de inicio transparente y sin bordes solo para Glow */
-    .barra-superior-landing a {
-        background: transparent !important;
-        color: #3B4238 !important;
-    border: none !important;
-    width: 32px !important;
-    height: 32px !important;
-    padding: 0 !important;
-    border-radius: 50% !important; /* Círculo perfecto */
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    box-sizing: border-box !important;
+    /* Visibilidad de marcas */
+    body:not(.volk) .logo-volk,
+    body:not(.volk) .texto-volk,
+    body:not(.volk) .sub-volk {
+        display: none !important;
     }
 
-    
-    .barra-superior-landing a:hover {
-        background: rgba(255, 255, 255, 0.15) !important;
+    body.volk .logo-glow,
+    body.volk .texto-glow,
+    body.volk .sub-glow {
+        display: none !important;
     }
 
-
-    /* =========================================================================
-       ♻️ TEMA GLOBAL VOLK: VOLK (Moda Circular & Estilo - Verde Oliva & Arena)
-       ========================================================================= */
-
-    /* 1. Fondo general y color de texto base */
-    body.volk,
-    body.volk p, 
-    body.volk span, 
-    body.volk h1, 
-    body.volk h2, 
-    body.volk h3, 
-    body.volk h4, 
-    body.volk h5, 
-    body.volk h6, 
-    body.volk a, 
-    body.volk label {
-        color: #3B4238 !important; /* Verde oliva oscuro */
+    body.volk .logo-volk,
+    body.volk .texto-volk,
+    body.volk .sub-volk {
+        display: block !important;
     }
 
-    body.volk {
-        background-color: #F4F1EA !important; /* Fondo arena suave y cálido */
+    .sticker-badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        border-radius: 50%;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+        z-index: 5;
+        backdrop-filter: blur(4px);
     }
 
-    /* 2. Navbar y Barra superior */
-    body.volk .navbar {
-        background-color: #ffffff !important;
-        border-bottom: 1px solid #DCD6CD !important;
+    .sticker-badge.segunda-mano {
+        background-color: #F4EFE6;
+        color: #2E4F23;
+        border: 1px dashed #A89F91;
+        font-weight: bold;
     }
 
-    body.volk .barra-superior-landing {
-        background: #3B4238 !important;
-        color: #F4F1EA !important;
-        border-bottom: 1px solid #4A5245 !important;
+    .sticker-badge.nuevo {
+        background-color: #F4F1EA;
+        border: 1px solid #707C6B;
     }
-
-    body.volk .barra-superior-landing span,
-    body.volk .barra-superior-landing * {
-        color: #F4F1EA !important;
-    }
-
-    /* Botón de inicio circular perfecto para VOLK */
-body.volk .barra-superior-landing a {
-    background: #f4e8c1 !important;
-    color: #3B4238 !important;
-    border: none !important;
-    width: 32px !important;
-    height: 32px !important;
-    padding: 0 !important;
-    border-radius: 50% !important; /* Círculo perfecto */
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    box-sizing: border-box !important;
-}
-
-    body.volk .barra-superior-landing a:hover {
-        background: #EFECE6 !important;
-        color: #3B4238 !important;
-    }
-
-    /* 3. Tarjetas de productos */
-    body.volk .producto-card {
-        background-color: #ffffff !important;
-        border: 1px solid #DCD6CD !important;
-        box-shadow: 0 4px 15px rgba(59, 66, 56, 0.05) !important;
-    }
-
-    body.volk .producto-categoria {
-        color: #7A8475 !important;
-    }
-
-    body.volk .producto-desc {
-        color: #5A6256 !important;
-    }
-
-    body.volk .producto-precio {
-        color: #3B4238 !important;
-    }
-
-    /* 4. Botones principales (Agregar / Comprar) */
-    body.volk button,
-    /* Ajuste del botón para la tienda VOLK (Verde Oliva) */
-    body.volk .btn-agregar {
-        background-color: #3B4238 !important;
-        color: #F4F1EA !important;
-    }
-
-    body.volk button:hover,
-    body.volk .btn-agregar:hover {
-        background-color: #4A5245 !important;
-        color: #ffffff !important;
-        box-shadow: 0 6px 15px rgba(59, 66, 56, 0.35) !important;
-    }
-
-    /* 5. Carrito flotante y su desplegable */
-    body.volk .carrito-flotante {
-        background-color: #ffffff !important; 
-        color: #3B4238 !important;
-        border: 1px solid #DCD6CD !important;
-        box-shadow: 0 4px 15px rgba(59, 66, 56, 0.1) !important;
-    }
-
-    body.volk .carrito-flotante:hover {
-        background-color: #3B4238 !important; 
-        color: #F4F1EA !important;
-        border-color: #3B4238 !important;
-    }
-
-    body.volk .contador-burbuja {
-        background-color: #3B4238 !important; 
-        color: #F4F1EA !important;
-        border: 2px solid #F4F1EA !important;
-    }
-
-    body.volk .mini-carrito-dropdown {
-        background-color: #ffffff !important;
-        border: 1px solid #DCD6CD !important;
-        box-shadow: 0 10px 30px rgba(59, 66, 56, 0.12) !important;
-    }
-
-    body.volk .mini-carrito-dropdown * {
-        color: #3B4238 !important;
-        border-bottom-color: #EFECE6 !important;
-    }
-
-    body.volk .mini-carrito-dropdown button:not(.btn-ver-carrito-completo),
-    body.volk .mini-carrito-dropdown .btn-cantidad,
-    body.volk .mini-carrito-dropdown .btn-eliminar,
-    body.volk .mini-carrito-dropdown [class*="btn"] {
-        background-color: #3B4238 !important;
-        color: #F4F1EA !important;
-        border-color: #3B4238 !important;
-    }
-
-    body.volk .mini-carrito-dropdown .btn-ver-carrito-completo {
-        background-color: #3B4238 !important;
-        color: #F4F1EA !important;
-        font-weight: 700 !important;
-    }
-
-    body.volk .mini-carrito-dropdown .btn-ver-carrito-completo:hover {
-        background-color: #4A5245 !important;
-        color: #ffffff !important;
-    }
-
-    /* 6. Sección de Carrito Completo y Pago */
-    body.volk #seccion-carrito-completo {
-        background-color: #ffffff !important;
-        border: 1px solid #DCD6CD !important;
-        box-shadow: 0 10px 30px rgba(59, 66, 56, 0.08) !important;
-    }
-
-    body.volk #seccion-carrito-completo * {
-        color: #3B4238 !important;
-    }
-
-    body.volk #seccion-carrito-completo input,
-    body.volk #seccion-carrito-completo select,
-    body.volk #seccion-carrito-completo textarea {
-        background-color: #F9F8F6 !important;
-        border: 1px solid #DCD6CD !important;
-        color: #3B4238 !important;
-    }
-
-    body.volk #seccion-carrito-completo input:focus,
-    body.volk #seccion-carrito-completo textarea:focus {
-        border-color: #3B4238 !important;
-        outline: none !important;
-    }
-
-    /* 7. Cinta de cuidados o banners inferiores */
-    body.volk .cinta-cuidados-container {
-        background-color: #EFECE6 !important;
-        border-color: #DCD6CD !important;
-    }
-
-    body.volk .cinta-track span {
-        color: #3B4238 !important;
-    }
-
-    /* 🛠️ CORRECCIÓN DE CONTRASTE Y CAJAS EN VOLK */
-
-    /* 1. Forzar texto blanco en los botones grandes inferiores y de acción */
-    body.volk #seccion-carrito-completo button,
-    body.volk .btn-ver-carrito-completo,
-    body.volk button[type="submit"],
-    body.volk .btn-finalizar {
-        background-color: #3B4238 !important;
-        color: #F4F1EA !important; /* Texto color arena claro para que resalte */
-    }
-
-    body.volk #seccion-carrito-completo button:hover,
-    body.volk .btn-ver-carrito-completo:hover {
-        background-color: #4A5245 !important;
-        color: #ffffff !important;
-    }
-
-    /* 2. Arreglar la cajita del método de pago (Nequi) */
-    body.volk #seccion-carrito-completo [style*="background"],
-    body.volk #seccion-carrito-completo .metodo-pago,
-    body.volk #seccion-carrito-completo div[style*="border"] {
-        background-color: #ffffff !important; /* Fondo blanco limpio */
-        border: 1px solid #DCD6CD !important;
-        color: #3B4238 !important;
-    }
-
-    /* Asegurar que el texto dentro de la caja de pago sea legible */
-    body.volk #seccion-carrito-completo [style*="background"] *,
-    body.volk #seccion-carrito-completo .metodo-pago * {
-        color: #3B4238 !important;
-    }
-    
-    /* 🔄 REGLAS PARA CAMBIAR ENTRE GLOW Y VOLK AUTOMÁTICAMENTE */
-body:not(.volk) .logo-volk,
-body:not(.volk) .texto-volk,
-body:not(.volk) .sub-volk {
-    display: none !important;
-}
-
-body.volk .logo-glow,
-body.volk .texto-glow,
-body.volk .sub-glow {
-    display: none !important;
-}
-
-body.volk .logo-volk,
-body.volk .texto-volk,
-body.volk .sub-volk {
-    display: block !important;
-}
-
-/* 🏷️ Estilo de ícono flotante minimalista */
-.sticker-badge {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    width: 32px;
-    height: 32px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 15px;
-    border-radius: 50%; /* 👈 Círculo perfecto */
-    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
-    z-index: 5;
-    backdrop-filter: blur(4px); /* Efecto cristal elegante */
-}
-
-/* Segunda Mano: Estilo Etiqueta de Papel Ecológico Reciclado */
-.sticker-badge.segunda-mano {
-    background-color: #F4EFE6; /* Tono papel marfil / arena claro */
-    color: #2E4F23;            /* Verde ecología profundo */
-    border: 1px dashed #A89F91;  /* Borde punteado como costura/etiqueta */
-    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
-    font-weight: bold;
-}
-
-/* Nuevo: Dorado suave con la estrella */
-.sticker-badge.nuevo {
-    background-color: #F4F1EA;
-    border: 1px solid #707C6B;
-}
-
 </style>
 
 </head>
@@ -805,8 +716,14 @@ body.volk .sub-volk {
 
     <!-- SECCIÓN CARRITO COMPLETO Y ENVÍO -->
     <div id="seccion-carrito-completo" style="display: none; margin-top: 30px; padding: 20px; border: 1px solid #6A3005; border-radius: 8px; background: #fff; max-width: 800px; margin-left: auto; margin-right: auto; box-sizing: border-box; width: 100%;">
-        <h3 style="margin-top:0; font-weight:600; text-transform:uppercase; letter-spacing:1px; color: #111; text-align: center;">🛒 Resumen de su Pedido</h3>
+        <h3 style="margin-top:0; font-weight:600; text-transform:uppercase; letter-spacing:1px; color: #111; text-align: center;">🛒 Resumen de compra</h3>
+        <!-- Capa oscura de fondo para el carrito -->
         
+        
+        <!-- Ejemplo de tu botón X para cerrar el modal -->
+        <button type="button" onclick="cerrarCarritoCompleto()" class="btn-cerrar-modal">&times;</button>
+
+
         <!-- Contenedor con scroll horizontal para que la tabla no se salga en móviles -->
         <div style="width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 25px;">
             <table style="width: 100%; min-width: 320px; text-align: left; border-collapse: collapse; font-size: 14px;">
@@ -846,9 +763,9 @@ body.volk .sub-volk {
                 <span style="background-color: #C4923E; color: white; padding: 3px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; font-family: 'Montserrat', sans-serif;">NEQUI</span>
             </div>
             <p style="color: #555; margin: 0 0 5px 0; line-height: 1.5; font-family: 'Montserrat', sans-serif; font-size: 11px;">
-                "¡Ya casi es tuyo! ✨ Para confirmar tu pedido, puedes hacer el pago o transferencia por Nequi a nuestra cuenta oficial:"
+                "¡Ya casi es tuyo! ✨ Para confirmar tu pedido, puedes hacer el pago por Nequi a nuestra cuenta oficial:"
                 <br>
-                📱 <strong>Número Nequi: 3164457177 - Llave Nequi: @3164457177</strong> (Glow By Mar)
+                📱 <strong>Número Nequi: 3164457177 - Llave Nequi: @3164457177</strong> (Mar** Cam**), y nos compartes el recibo de pago.
             </p>
         </div>
 
@@ -861,10 +778,7 @@ body.volk .sub-volk {
                 Finalizar Pedido 
             </button>
             
-            <button type="button" onclick="vaciarCarrito()" style="background: #965015; color: white; border: none; padding: 12px; border-radius: 15px; cursor: pointer; font-weight: bold; text-transform: uppercase; font-size: 14px; letter-spacing: 1px; font-family: 'Montserrat', sans-serif; width: 100%;">
-                Vaciar Carrito
-            </button>
-        </div>
+            </div>
     </div>
 
     <!-- MINI CARRITO DESPLEGABLE -->
@@ -1032,7 +946,32 @@ if (barraTextoVolk) {
         }
     });
 </script>
-                
+
+<!-- MODAL: PRODUCTO DEL DÍA (CON LA "X" BIEN UBICADA) -->
+<div id="modal-producto-dia" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9999; justify-content: center; align-items: center; backdrop-filter: blur(3px);">
+    <div style="background: #ffffff; width: 90%; max-width: 380px; border-radius: 16px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); text-align: center; position: relative; font-family: 'Montserrat', sans-serif;">
+        
+        <!-- 💡 BOTÓN DE CERRAR (X) ARREGLADO Y POSICIONADO CORRECTAMENTE -->
+        <button onclick="cerrarModalProductoDia()" style="position: absolute; top: 12px; right: 15px; background: #f5f5f5; border: none; width: 30px; height: 30px; border-radius: 50%; font-size: 18px; font-weight: bold; cursor: pointer; color: #555; display: flex; align-items: center; justify-content: center; transition: background 0.2s;">&times;</button>
+        
+        <span style="background: #f7f3eb; color: #5c4d37; border: 1px solid #d4af37; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: bold; letter-spacing: 1px;">⭐ PRODUCTO DEL DÍA ⭐</span>
+        
+        <h3 style="margin: 15px 0 5px; color: #2c3e50; font-size: 18px;">¡Nuestro recomendado de hoy!</h3>
+        <p style="color: #666; font-size: 12px; margin-bottom: 15px;">Elegido especialmente para ti.</p>
+        
+        <!-- Contenedor del producto destacado -->
+        <div id="contenedor-producto-dia" style="background: #fdfdfd; border: 1px solid #eee; border-radius: 12px; padding: 15px; margin-bottom: 20px; text-align: center;">
+            <!-- Se llena con JS -->
+        </div>
+
+        <!-- Botones de acción -->
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+            <button id="btn-comprar-producto-dia" style="background: #f0bf95; color: white; border: none; padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; font-size: 14px;">🛍️ ¡Lo quiero! </button>
+            <button onclick="cerrarModalProductoDia()" style="position: absolute; top: 15px; right: 15px; background: #d3d2d2; border: 1px solid #cecece; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; font-weight: bold; cursor: pointer; color: #333; display: flex; align-items: center; justify-content: center; z-index: 10; transition: all 0.2s;">&times;</button>
+        </div>
+    </div>
+</div>
+
 </body>
 </html>
 
@@ -1066,6 +1005,9 @@ async function cargarProductos() {
         // 4. Pintamos los productos una sola vez
         renderizarProductosFiltrados(todosLosProductos);
         
+        // 💡 ¡PON ESTA LÍNEA AQUÍ MISMO!
+        mostrarProductoDelDia();
+
         // 5. Mantenemos el carrito intacto sin borrar productos de la otra tienda
         localStorage.setItem('carrito-tienda', JSON.stringify(carrito));
         
@@ -1076,6 +1018,122 @@ async function cargarProductos() {
         console.error('Error al conectar con el servidor:', error);
     }
 }
+
+// ==========================================
+// 1. TUS OTRAS FUNCIONES EXISTENTES DE LA TIENDA
+// ==========================================
+let inventarioGlobalCache = [];
+
+async function cargarProductosTienda() {
+    try {
+        const respuesta = await fetch('/api/productos');
+        inventarioGlobalCache = await respuesta.json();
+        
+        // ... aquí pintas tus productos en la tienda ...
+
+        // 💡 AQUÍ LLAMAS AL PASO 3 (EL DISPARADOR)
+        mostrarProductoDelDia();
+
+    } catch (error) {
+        console.error("Error al cargar productos:", error);
+    }
+}
+
+// ==========================================
+// 2. AQUÍ PEGÁS EL CÓDIGO DEL PASO 2 (LAS FUNCIONES NUEVAS)
+// ==========================================
+let productoDelDiaIdActual = null;
+
+function mostrarProductoDelDia() {
+    if (sessionStorage.getItem('productoDiaVisto')) return;
+
+    if (typeof todosLosProductos === 'undefined' || todosLosProductos.length === 0) return;
+
+    const disponibles = todosLosProductos.filter(p => (!p.tienda || p.tienda.toLowerCase() === 'glow') && (p.stock > 0 || p.cantidadStock > 0));
+    
+    if (disponibles.length === 0) return;
+
+    // Seleccionar el producto basado en la fecha actual (cambia diario de forma automática y fija a las 6 a.m. COT)
+    const fechaLocal = new Date(new Date().getTime() - (6 * 60 * 60 * 1000));
+    const hoy = fechaLocal.toISOString().slice(0, 10);
+    let hash = 0;
+    for (let i = 0; i < hoy.length; i++) {
+        hash = hoy.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    const index = Math.abs(hash) % disponibles.length;
+    const productoEstrella = disponibles[index];
+
+    // ==========================================
+    // 1. CORRECCIÓN DEL CÁLCULO Y ETIQUETA
+    // ==========================================
+    const tieneDescuento = productoEstrella.precioConDescuento && productoEstrella.precioConDescuento < productoEstrella.precio;
+    const porcentajeDesc = tieneDescuento 
+        ? Math.round(((productoEstrella.precio - productoEstrella.precioConDescuento) / productoEstrella.precio) * 100) 
+        : 0;
+
+    const etiquetaHTML = tieneDescuento 
+        ? `<div style="position: absolute; top: 12px; left: 12px; background: #f7f3eb; color: #5c4d37; border: 1px solid #d4af37; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; font-family: 'Montserrat', sans-serif; letter-spacing: 1px; box-shadow: 0 2px 8px rgba(0,0,0,0.12); z-index: 10;">
+             ✨ ${porcentajeDesc}% OFF
+           </div>` 
+        : '';
+
+    productoDelDiaIdActual = productoEstrella._id;
+
+    // Pintar los datos en el modal
+    const contenedor = document.getElementById('contenedor-producto-dia');
+    if (!contenedor) return;
+
+    let img = productoEstrella.imagen || productoEstrella.foto || 'default.jpg';
+    let precio = productoEstrella.precioVenta || productoEstrella.precio || 0;
+
+        // 💡 LÓGICA PARA LIMPIAR PALABRAS REPETIDAS
+    let nombreLimpio = productoEstrella.nombre || '';
+    nombreLimpio = nombreLimpio.replace(/^aretes\s+arete\s+/i, 'Arete ');
+    nombreLimpio = nombreLimpio.replace(/^anillos\s+anillo\s+/i, 'Anillo ');
+    nombreLimpio = nombreLimpio.replace(/^cadenas\s+cadena\s+/i, 'Cadena ');
+    nombreLimpio = nombreLimpio.replace(/^juegos?\s+juegos?\s+/i, 'Juego ');
+    nombreLimpio = nombreLimpio.replace(/^pulseras?\s+pulsera\s+/i, 'Pulsera ');
+    nombreLimpio = nombreLimpio.replace(/^relojes?\s+reloj\s+/i, 'Reloj ');
+
+ 
+    // ==========================================
+    // 2. CONTENEDOR RELATIVO PARA QUE LA ETIQUETA FLOTE SOBRE LA FOTO
+    // ==========================================
+    contenedor.innerHTML = `
+        <div style="position: relative; display: inline-block; width: 100%;">
+            ${etiquetaHTML}
+            <img src="${img}" alt="${nombreLimpio}" style="width: 100%; max-width: 220px; height: 220px; object-fit: cover; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+        </div>
+        <h4 style="font-size: 14px; color: #333; margin: 10px 0 8px; font-weight: bold; font-family: 'Montserrat', sans-serif;">${nombreLimpio}</h4>
+        <span style="font-size: 16px; font-weight: bold; color: #e67e22;">$${precio.toLocaleString('es-CO')}</span>
+    `;
+
+    // Conectar el botón de compra con tu carrito existente
+    const btnComprar = document.getElementById('btn-comprar-producto-dia');
+    if (btnComprar) {
+        btnComprar.onclick = function() {
+            if (typeof agregarAlCarrito === 'function' && productoDelDiaIdActual) {
+                agregarAlCarrito(productoDelDiaIdActual);
+            }
+            cerrarModalProductoDia();
+        };
+    }
+
+    // Mostrar el modal
+    const modal = document.getElementById('modal-producto-dia');
+    if (modal) {
+        modal.style.display = 'flex';
+        sessionStorage.setItem('productoDiaVisto', 'true');
+    }
+}
+
+function cerrarModalProductoDia() {
+    const modal = document.getElementById('modal-producto-dia');
+    if (modal) {
+        modal.style.display = 'none';
+    }
+}
+
 
 // Y la función la puedes dejar abajo, solita y ordenada:
 function poblarFiltroCategorias(productos) {
@@ -1105,14 +1163,28 @@ function poblarFiltroCategorias(productos) {
 }
 
 function renderizarProductosFiltrados(productosA_Mostrar) {
-    const contenedor = document.getElementById('lista-productos'); 
+    const contenedor = document.getElementById('lista-productos');
     if (!contenedor) return;
-    contenedor.innerHTML = ''; 
+    contenedor.innerHTML = '';
 
     if (productosA_Mostrar.length === 0) {
         contenedor.innerHTML = `<p style="grid-column: 1/-1; text-align: center; font-weight: 600; color: #555; margin-top: 20px;">"Pronto tendremos sorpresas, en estos momentos estamos alistando nuevos diseños y piezas exclusivas para ti."</p>`;
         return;
     }
+
+    // 💡 ORDENAMIENTO ALFABÉTICO POR CATEGORÍA (Y secundariamente por nombre)
+    productosA_Mostrar.sort((a, b) => {
+        const catA = (a.categoria || '').toLowerCase().trim();
+        const catB = (b.categoria || '').toLowerCase().trim();
+
+        if (catA < catB) return -1;
+        if (catA > catB) return 1;
+
+        // Si tienen la misma categoría, los ordena alfabéticamente por nombre
+        const nombreA = (a.nombre || '').toLowerCase().trim();
+        const nombreB = (b.nombre || '').toLowerCase().trim();
+        return nombreA.localeCompare(nombreB);
+    });
 
     productosA_Mostrar.forEach(prod => {
         // 1. Imagen blindada (soporta Cloudinary o respaldos locales)
@@ -1124,16 +1196,16 @@ function renderizarProductosFiltrados(productosA_Mostrar) {
             urlImagen = prod.foto;
         }
 
-        const rutaImagen = urlImagen && urlImagen.startsWith('http') 
-            ? urlImagen 
-            : ''; 
+        const rutaImagen = urlImagen && urlImagen.startsWith('http')
+            ? urlImagen
+            : '';
 
         const stockActual = prod.cantidadStock !== undefined ? prod.cantidadStock : (prod.stock || 0);
         const estaAgotado = stockActual <= 0;
-        
+
         // 2. Descuento
         const descuento = parseInt(prod.descIndividual || prod.descuento || 0);
-        
+
         // 3. Matemáticas de precio
         const precioOriginal = parseFloat(prod.precio || prod.precioVenta || 0);
         const precioFinal = descuento > 0 ? (precioOriginal * (1 - descuento / 100)) : precioOriginal;
@@ -1146,28 +1218,29 @@ function renderizarProductosFiltrados(productosA_Mostrar) {
             htmlPrecios = `
                 <div style="display: flex; flex-direction: column; align-items: center;">
                     <span style="text-decoration: line-through; color: #a5a5a5; font-size: 15px;">$${precioOriginal.toLocaleString('es-CO')}</span>
-                    <span style="color: #ffffff; font-weight: bold; font-size: 20px;">$${precioFinal.toLocaleString('es-CO')}</span>
+                    <span style="color: #2c3539; font-weight: bold; font-size: 20px;">$${precioFinal.toLocaleString('es-CO')}</span>
                 </div>`;
             htmlBadge = `
-    <div style="position: absolute; top: 10px; left: 9px; background: #f7f3eb; color: #5c4d37; border: 1px solid #d4af37; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; font-family: 'Montserrat', sans-serif; letter-spacing: 1px; box-shadow: 0 2px 8px rgba(0,0,0,0.12); z-index: 1;">
-        ✨ ${descuento}% OFF
-    </div>`;
+                <div style="position: absolute; top: 10px; left: 9px; background: #f7f3eb; color: #5c4d37; border: 1px solid #d4af37; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; font-family: 'Montserrat', sans-serif; letter-spacing: 1px; box-shadow: 0 2px 8px rgba(0,0,0,0.12); z-index: 1;">
+                    ✨ ${descuento}% OFF
+                </div>`;
         } else {
             htmlPrecios = `<span style="font-weight: bold; font-size: 17px;">$${precioOriginal.toLocaleString('es-CO')}</span>`;
         }
 
-        // 1. Detectar si estamos en la tienda VOLK o en GLOW
+        // 5. Tienda, categoría y estilo infantil en VOLK
         const esVolk = window.location.pathname.includes('volk') || document.body.classList.contains('volk');
-        
-        // 2. Normalizar la categoría del producto
         const categoriaProd = (prod.categoria || '').toLowerCase().trim();
-                
-        // Si estamos en VOLK, agregamos el sticker minimalista (solo ícono)
+        let esInfantil = false;
+
         if (esVolk) {
             if (categoriaProd === 'segunda mano' || categoriaProd === 'segundamano') {
                 htmlBadge += `<span class="sticker-badge segunda-mano" title="Segunda Mano">♻️</span>`;
             } else if (categoriaProd === 'nuevo') {
                 htmlBadge += `<span class="sticker-badge nuevo" title="Nuevo">🏷️</span>`;
+            } else if (categoriaProd === 'infantil') {
+                esInfantil = true;
+                htmlBadge += `<span class="sticker-badge infantil" title="Infantil">🧸</span>`;
             }
         }
 
@@ -1181,9 +1254,9 @@ function renderizarProductosFiltrados(productosA_Mostrar) {
             }
         }
 
-        // 5. Construcción de la tarjeta
+        // 6. Construcción de la tarjeta
         const tarjeta = document.createElement('div');
-        tarjeta.className = 'producto-card';
+        tarjeta.className = esInfantil ? 'producto-card tarjeta-infantil' : 'producto-card';
         tarjeta.style.position = 'relative';
         tarjeta.innerHTML = `
             ${htmlBadge}
@@ -1199,16 +1272,17 @@ function renderizarProductosFiltrados(productosA_Mostrar) {
                     </span>
                 </div>
                 <button class="btn-agregar ${estaAgotado ? 'btn-agotado' : ''}"
-        onclick="agregarAlCarrito('${prod._id}')"
-        title="${estaAgotado ? 'Agotado' : 'Agregar al carrito'}"
-        ${estaAgotado ? 'disabled' : ''}>
-    ${estaAgotado ? '❌' : '<i class="fas fa-shopping-cart" style="font-size: 13px;"></i>'}
-</button>
+                    onclick="agregarAlCarrito('${prod._id}')"
+                    title="${estaAgotado ? 'Agotado' : 'Agregar al carrito'}"
+                    ${estaAgotado ? 'disabled' : ''}>
+                    ${estaAgotado ? '❌' : '<i class="fas fa-shopping-cart" style="font-size: 13px;"></i>'}
+                </button>
             </div>
         `;
         contenedor.appendChild(tarjeta);
     });
 }
+
 
     // 🔥 FILTRO INTELIGENTE CORREGIDO PARA COMPARAR PLURALES/SINGULARES Y MINÚSCULAS
     function filtrarProductos() {
@@ -1282,9 +1356,11 @@ function renderizarProductosFiltrados(productosA_Mostrar) {
             return;
         }
         productoEnCarrito.cantidad++;
-    } else {
-        carrito.push({ _id: idReal, id: idReal, nombre, precio, cantidad: 1 });
+        } else {
+        const categoria = productoBase.categoria || '';
+        carrito.push({ _id: idReal, id: idReal, nombre, categoria, precio, cantidad: 1 });
     }
+
 
     localStorage.setItem('carrito-tienda', JSON.stringify(carrito));
     actualizarInterfazCarrito();
@@ -1296,14 +1372,37 @@ function renderizarProductosFiltrados(productosA_Mostrar) {
 
     function irAlCarritoCompleto() {
     const seccion = document.getElementById('seccion-carrito-completo');
+    const overlay = document.getElementById('overlay-carrito'); // 👈 Tu capa oscura de fondo
+
     if (seccion) {
-        seccion.style.display = 'block'; // Aquí sí lo activamos porque el usuario hizo clic
-        seccion.scrollIntoView({ behavior: 'smooth' }); // Esto hace que baje suavemente a la sección
+        seccion.style.display = 'block'; // Muestra el carrito flotante
     }
-    
-    // Opcional: si quieres cerrar el mini-carrito al ir al completo:
+    if (overlay) {
+        overlay.style.display = 'block'; // Muestra el fondo opaco y difuminado
+    }
+
+    // Bloquea el scroll de la página de fondo para que no se mueva
+    document.body.style.overflow = 'hidden';
+
+    // Opcional: cerrar el mini-carrito si estaba abierto
     const miniCarrito = document.getElementById('carrito-emergente');
-    if (miniCarrito) miniCarrito.style.display = 'none';
+    if (miniCarrito) {
+        miniCarrito.style.display = 'none'; // Por si usa display
+        miniCarrito.classList.remove('activo'); // 👈 Quita la clase activa por si la usa
+        miniCarrito.classList.remove('show');   // 👈 Por si acaso usa otra clase común
+    
+    }
+}
+
+function cerrarCarritoCompleto() {
+    const seccion = document.getElementById('seccion-carrito-completo');
+    const overlay = document.getElementById('overlay-carrito');
+
+    if (seccion) seccion.style.display = 'none';
+    if (overlay) overlay.style.display = 'none';
+
+    // Devuelve el scroll normal a la página
+    document.body.style.overflow = 'auto';
 }
 
     function actualizarInterfazCarrito() {
@@ -1349,6 +1448,31 @@ function renderizarProductosFiltrados(productosA_Mostrar) {
     
 
     carrito.forEach(item => {
+                let nombreLimpio = (item.nombre || '').trim();
+        const prodRef = (typeof todosLosProductos !== 'undefined' && Array.isArray(todosLosProductos))
+            ? todosLosProductos.find(p => String(p._id) === String(item.id) || String(p.id) === String(item.id))
+            : null;
+        const catItem = (item.categoria || prodRef?.categoria || '').trim();
+
+        if (typeof limpiarNombreCatalogo === 'function') {
+            nombreLimpio = limpiarNombreCatalogo(nombreLimpio, catItem);
+        } else {
+            nombreLimpio = nombreLimpio
+                .replace(/^aretes\s+arete\s+/i, 'Arete ')
+                .replace(/^anillos\s+anillo\s+/i, 'Anillo ')
+                .replace(/^cadenas\s+cadena\s+/i, 'Cadena ')
+                .replace(/^(segunda\s*mano|segundamano)\s+(segunda\s*mano|segundamano)\s+/i, 'Segunda mano ')
+                .replace(/^nuevo\s+nuevo\s+/i, 'Nuevo ')
+                .replace(/^infantil\s+infantil\s+/i, 'Infantil ');
+
+            if (catItem) {
+                const catEsc = catItem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                nombreLimpio = nombreLimpio.replace(new RegExp(`^${catEsc}\\s+`, 'i'), '').trim();
+            }
+        }
+
+
+        
         const subtotal = item.precio * item.cantidad;
         totalGeneral += subtotal;
         unidadesTotales += item.cantidad;
@@ -1359,7 +1483,7 @@ function renderizarProductosFiltrados(productosA_Mostrar) {
                 <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 12px 0; border-bottom: 1px solid #6A3005; font-family: 'Montserrat', sans-serif;">
                     <div style="display: flex; flex-direction: column; gap: 6px; width: 60%; text-align: left;">
                         <span style="font-weight: 600; color: #111111; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${item.nombre}">
-                            ${item.nombre}
+                            ${nombreLimpio}
                         </span>
                         <div style="display: flex; align-items: center; gap: 6px;">
     <button onclick="event.stopPropagation(); restarUnidadCarrito('${item.id}')"
@@ -1383,7 +1507,7 @@ function renderizarProductosFiltrados(productosA_Mostrar) {
         if (cuerpoTablaReal) {
             cuerpoTablaReal.innerHTML += `
                 <tr style="border-bottom: 1px solid #eee; height: 50px;">
-                    <td style="font-weight:600; padding: 5px 8px; font-size: 13px;">${item.nombre}</td>
+                    <td style="font-weight:600; padding: 5px 8px; font-size: 13px;">${nombreLimpio}</td>
                     <td style="padding: 5px 8px; font-size: 13px;">$${item.precio.toLocaleString('es-CO')}</td>
                     <td style="padding: 5px 8px;">
                         <div style="display: flex; align-items: center; gap: 6px;">
@@ -1568,26 +1692,6 @@ function avisarAlDueñoPorWhatsApp(nombreCliente) {
 
     
     <script>
-    
-document.addEventListener('DOMContentLoaded', () => {
-    const boton = document.getElementById('boton-qr');
-    const contenedor = document.getElementById('contenedor-qr');
-
-    if (boton && contenedor) {
-        boton.addEventListener('click', () => {
-            if (contenedor.style.display === 'none') {
-                contenedor.style.display = 'block';
-            } else {
-                contenedor.style.display = 'none';
-            }
-        });
-    } else {
-        console.error("No se encontró el botón o el contenedor del QR");
-    }
-});
-    </script>
-
-<script>
     function toggleBuscador() {
         const buscador = document.getElementById("buscador-desplegable");
         if (buscador.style.display === "none" || buscador.style.display === "") {
@@ -1598,62 +1702,50 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-    // Si la URL contiene 'volk', le inyectamos la clase volk al body automáticamente
-    if (window.location.pathname.includes('volk')) {
-        document.body.classList.add('volk');
-    }
-});
-
-document.addEventListener("DOMContentLoaded", () => {
-    if (window.location.pathname.includes('volk')) {
-        
-        // 1. Aplicamos la clase moderna al body
-        document.body.classList.add('volk');
-        
-        // 2. Cambiamos el título grande de la sección
-        const tituloSeccion = document.querySelector('.seccion-titulo');
-        if (tituloSeccion) {
-            tituloSeccion.textContent = "Nuestra Colección";
+        // Si la URL contiene 'volk', le inyectamos la clase volk al body automáticamente
+        if (window.location.pathname.includes('volk')) {
+            document.body.classList.add('volk');
         }
+    });
 
-        // 3. Ocultamos el subtítulo "ACCESORIOS" del logo superior
-        const subtituloAccesorios = document.getElementById('subtitulo-accesorios');
-        if (subtituloAccesorios) {
-            subtituloAccesorios.style.display = 'none';
+    document.addEventListener("DOMContentLoaded", () => {
+        if (window.location.pathname.includes('volk')) {
+            // 1. Aplicamos la clase moderna al body
+            document.body.classList.add('volk');
+
+            // 2. Cambiamos el título grande de la sección
+            const tituloSeccion = document.querySelector('.seccion-titulo');
+            if (tituloSeccion) {
+                tituloSeccion.textContent = "Nuestra Colección";
+            }
+
+            // 3. Ocultamos el subtítulo "ACCESORIOS" del logo superior
+            const subtituloAccesorios = document.getElementById('subtitulo-accesorios');
+            if (subtituloAccesorios) {
+                subtituloAccesorios.style.display = 'none';
+            }
+
+            // 4. Cambiamos el color de "GLOW BY MAR" a grafito moderno
+            const tituloLogo = document.getElementById('titulo-logo-marca');
+            if (tituloLogo) {
+                tituloLogo.style.color = '#2C3539';
+            }
         }
-
-        // 4. Cambiamos el color de "GLOW BY MAR" a grafito moderno
-        const tituloLogo = document.getElementById('titulo-logo-marca');
-        if (tituloLogo) {
-            tituloLogo.style.color = '#2C3539';
-        }
-    }
-});
-
+    });
 </script>
 
-<!--<script>
-    const mensajes = [
-        /*"🔥 ¡50% OFF en toda la tienda!",*/
-        "🚚 ¡Envío gratis por compras mayores a $250.000!",
-        /*"💎 ¡Nueva colección de accesorios disponible!",*/
-        "✨ ¡Joyeria en Rodio!"
-    ];
+<!-- Capa oscura de fondo para el carrito (¡Fuera de cualquier contenedor!) -->
+<div id="overlay-carrito"></div>
 
-    let i = 0;
-    const textoElemento = document.getElementById("texto-anuncio");
-
-    function cambiarMensaje() {
-        textoElemento.innerText = mensajes[i];
-        i = (i + 1) % mensajes.length; // Esto hace que vuelva al primer mensaje cuando termina
+<script>
+    // Si hacen clic en el fondo oscuro, también se cierra el carrito
+    const overlayCarrito = document.getElementById('overlay-carrito');
+    if (overlayCarrito) {
+        overlayCarrito.addEventListener('click', function() {
+            cerrarCarritoCompleto();
+        });
     }
-
-    // Cambia el mensaje cada 5000 milisegundos (5 segundos)
-    setInterval(cambiarMensaje, 5000);
-
-    // Llamada inicial para que no aparezca vacío al cargar
-    cambiarMensaje();
-</script>-->
-
+</script>
 </body>
 </html>
+

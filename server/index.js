@@ -46,7 +46,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // ==========================================
-// RUTAS 0 PARA LAS DOS TIENDAS Y EL LANDING PAGE
+// RUTA 0 PARA LAS DOS TIENDAS Y EL LANDING PAGE
 // ==========================================
 
 // 1. La portada principal con los dos círculos/logos
@@ -514,7 +514,14 @@ app.get('/api/reportes/mensual', async (req, res) => {
             resumenMeses[mesAnio].cantidadPedidos += 1;
 
             articulosFiltrados.forEach(art => {
-                const nombreArt = art.nombre || art.titulo || "Producto";
+                let nombreArt = art.nombre || art.titulo || "Producto";
+                
+                // 💡 Limpieza de nombres duplicados de categoría (ej: "Aretes Arete..." -> "Arete...")
+                nombreArt = nombreArt.replace(/^aretes\s+arete\s+/i, 'Arete ');
+                nombreArt = nombreArt.replace(/^pulseras\s+pulsera\s+/i, 'Pulsera ');
+                nombreArt = nombreArt.replace(/^anillos\s+anillo\s+/i, 'Anillo ');
+                nombreArt = nombreArt.replace(/^cadenas\s+cadena\s+/i, 'Cadena ');
+                nombreArt = nombreArt.replace(/^juegos\s+juego\s+/i, 'Juego ');
                 const cantArt = art.cantidad || 1;
                 const subArt = art.subtotal || (art.precioConDescuento * cantArt) || (art.precio * cantArt) || 0;
 
@@ -644,18 +651,17 @@ app.get('/api/reportes/mensual', async (req, res) => {
 });
 
 // ====================================================
-// 🔥 RUTA 9: Editar un producto existente (MongoDB + Cloudinary)
+// 🔥 RUTA 9: Editar un producto existente (100% Sincronizada)
 // ====================================================
 app.post('/api/productos/editar', upload.any(), async (req, res) => {
     try {
-        const { id, nombre, precio, costo, stock, categoria, descripcion, descuento, descIndividual } = req.body;
-        const descuentoFinal = descuento || descIndividual || 0;
+        const { id, nombre, categoria, descripcion } = req.body;
         
         if (!id) {
             return res.status(400).json({ exito: false, mensaje: "Falta el ID del producto a editar." });
         }
 
-        // 1. Buscamos el producto actual en MongoDB para saber si ya tenía imagen
+        // 1. Buscamos el producto actual en MongoDB
         const productoExistente = await Producto.findById(id);
         if (!productoExistente) {
             return res.status(404).json({ exito: false, mensaje: "El producto no existe en la base de datos." });
@@ -663,11 +669,10 @@ app.post('/api/productos/editar', upload.any(), async (req, res) => {
 
         let nuevaImagenUrl = productoExistente.imagen || productoExistente.foto;
 
-        // 2. Verificamos si el usuario subió una NUEVA foto en el formulario
+        // 2. Verificamos si subió una NUEVA foto a Cloudinary
         const archivoSubido = req.files && req.files.length > 0 ? req.files[0] : null;
 
         if (archivoSubido) {
-            // Si hay archivo nuevo, lo mandamos a Cloudinary (Corregido: archivoSubido en singular)
             const resultadoCloudinary = await cloudinary.uploader.upload(archivoSubido.path, {
                 folder: "glowbymar_tienda",
                 transformation: [
@@ -675,26 +680,32 @@ app.post('/api/productos/editar', upload.any(), async (req, res) => {
                     { quality: "auto", fetch_format: "auto" }
                 ]
             });
-            nuevaImagenUrl = resultadoCloudinary.secure_url; // 👈 ¡Actualizamos la URL con la nueva imagen de la nube!
-        } // 👈 ¡Cerramos la llave del if correctamente!
+            nuevaImagenUrl = resultadoCloudinary.secure_url;
+        }
+
+        // 💡 CAPTURA TOTALMENTE FLEXIBLE (Cubre IDs, names cortos y largos del formulario)
+        const precioFinal = req.body.precio || req.body.precioVenta || 0;
+        const costoFinal = req.body.costo || req.body.costoCompra || req.body.costoProducto || 0;
+        const stockFinal = req.body.stock || req.body.cantidadStock || 0;
+        const descuentoFinal = req.body.descuento || req.body.descIndividual || req.body['edit-descIndividual'] || 0;
 
         // 3. Actualizamos el producto en MongoDB
         await Producto.findByIdAndUpdate(id, {
             nombre: nombre,
             categoria: categoria,
-            precioVenta: parseInt(precio || 0),
-            costoCompra: parseFloat(costo || 0),
-            cantidadStock: parseInt(stock || 0),
+            precioVenta: parseInt(precioFinal),
+            costoCompra: parseFloat(costoFinal),
+            cantidadStock: parseInt(stockFinal),
             descripcion: descripcion,
-            descuento: parseInt(req.body.descuento || req.body.descIndividual || 0),
-            descIndividual: parseInt(req.body.descuento || req.body.descIndividual || 0),
+            descuento: parseInt(descuentoFinal),
+            descIndividual: parseInt(descuentoFinal),
             imagen: nuevaImagenUrl,
             foto: nuevaImagenUrl
         });
 
         res.json({ 
             exito: true, 
-            mensaje: '¡Producto actualizado con éxito en MongoDB y Cloudinary!' 
+            mensaje: '¡Producto actualizado con éxito!' 
         });
 
     } catch (error) {
@@ -781,8 +792,8 @@ app.post('/api/registrar-venta', async (req, res) => {
         }
 
         // Lógica unificada de guardado del pedido asignando su respectiva tienda
-        const ultimoPedido = await Pedido.findOne().sort({ idPedido: -1 });
-        const nuevoIdNum = ultimoPedido && typeof ultimoPedido.idPedido === 'number' ? ultimoPedido.idPedido + 1 : 1;
+        const totalPedidos = await Pedido.countDocuments();
+        const nuevoIdNum = totalPedidos + 1;
 
         const nuevoPedido = new Pedido({
             idPedido: nuevoIdNum,
