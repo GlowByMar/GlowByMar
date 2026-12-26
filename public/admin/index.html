@@ -434,73 +434,233 @@
     </div>
 
     <!-- ================= SECCIÓN INVENTARIO Y POR TIENDA ================= -->
-    <div style="display: flex; flex-direction: column; gap: 15px; margin-top: 20px; margin-bottom: 20px;">
+<style>
+    .inv-stack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 22px 0;
+    align-items: start;
+}
 
-        <!-- 💎 BLOQUE DESPLEGABLE: GLOW -->
-        <details style="background: #ffffff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); border: 1px solid #e0e0e0; overflow: hidden;" >
-            <summary onclick="obtenerInventario('glow'); cargarVentasBanner('glow');" 
-                     style="background: #e67e22; color: white; padding: 12px 20px; cursor: pointer; font-weight: bold; display: flex; justify-content: space-between; align-items: center; list-style: none; user-select: none;">
-                
-                <!-- Izquierda: Título y Contador -->
-                <div style="display: flex; align-items: center; gap: 12px;">
-                    <span>💎 Inventario: Glow</span>
-                    <span id="contador-glow" style="font-size: 12px; background: rgba(0,0,0,0.25); padding: 4px 10px; border-radius: 10px; font-weight: normal;">Total: 0</span>
-                </div>
+.inv-card {
+    background: #ffffff;
+    border-radius: 14px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    overflow: visible;
+    min-width: 0;
+}
 
-                <!-- Derecha: Botón desplegable con margen izquierdo forzado -->
-                <span style="font-size: 11px; background: rgba(0,0,0,0.2); padding: 4px 10px; border-radius: 4px; margin-left: 20px;">abrir / cerrar ▾</span>
-            </summary>
-            
-            <div style="padding: 15px; overflow-x: auto;">
-                <table style="width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; min-width: 600px;">
-                    <thead>
-                        <tr style="background: #f8f9fa; border-bottom: 2px solid #dee2e6;">
-                            <th style="padding: 10px;">Nombre</th>
-                            <th style="padding: 10px;">Precio Compra</th>
-                            <th style="padding: 10px;">Precio</th>
-                            <th style="padding: 10px;">Descuento</th>
-                            <th style="padding: 10px;">Stock</th>
-                            <th style="padding: 10px;">Acción</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tabla-inventario-glow"></tbody>
-                </table>
+    .inv-summary {
+        list-style: none;
+        cursor: pointer;
+        user-select: none;
+        padding: 14px 18px;
+        color: #ffffff;
+        font-weight: 700;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        border-radius: 14px;
+        transition: filter 0.18s ease;
+    }
+
+    .inv-card[open] .inv-summary {
+        border-radius: 14px 14px 0 0;
+    }
+
+    .inv-summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .inv-summary:hover {
+        filter: brightness(1.04);
+    }
+
+    .inv-summary--glow {
+        background: linear-gradient(135deg, #d97706 0%, #ea580c 100%);
+    }
+
+    .inv-summary--volk {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    }
+
+    .inv-summary-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .inv-badge {
+        font-size: 12px;
+        font-weight: 600;
+        background: rgba(255, 255, 255, 0.18);
+        backdrop-filter: blur(4px);
+        padding: 4px 10px;
+        border-radius: 999px;
+    }
+
+    .inv-toggle-pill {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        background: rgba(0, 0, 0, 0.22);
+        padding: 5px 11px;
+        border-radius: 8px;
+        white-space: nowrap;
+        transition: transform 0.2s ease;
+    }
+
+    .inv-card[open] .inv-toggle-pill {
+        transform: translateY(-1px);
+    }
+
+    .inv-scroll {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+        padding: 12px 14px 16px;
+        box-sizing: border-box;
+    }
+
+    .inv-scroll::-webkit-scrollbar {
+        height: 7px;
+    }
+
+    .inv-scroll::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 999px;
+    }
+
+    .inv-table {
+        width: 100%;
+        min-width: 640px;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 13px;
+        color: #1f2937;
+    }
+
+    .inv-table thead th {
+        position: sticky;
+        top: 0;
+        background: #f8fafc;
+        color: #475569;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 11px 12px;
+        border-bottom: 2px solid #e2e8f0;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .inv-table tbody tr {
+        transition: background-color 0.15s ease;
+    }
+
+    .inv-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .inv-table tbody td {
+        padding: 11px 12px;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    .inv-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    @media (max-width: 768px) {
+        .inv-summary {
+            padding: 12px 14px;
+        }
+
+        .inv-scroll {
+            padding: 10px 10px 14px;
+        }
+
+        .inv-table {
+            min-width: 580px;
+            font-size: 12px;
+        }
+
+        .inv-stack {
+        grid-template-columns: 1fr;
+    }
+    
+    }
+</style>
+
+<div class="inv-stack">
+    <!-- 💎 BLOQUE DESPLEGABLE: GLOW -->
+    <details class="inv-card">
+        <summary class="inv-summary inv-summary--glow"
+                 onclick="obtenerInventario('glow'); cargarVentasBanner('glow');">
+            <div class="inv-summary-left">
+                <span>💎 Inventario: Glow</span>
+                <span id="contador-glow" class="inv-badge">Total: 0</span>
             </div>
-        </details>
+            <span class="inv-toggle-pill">abrir / cerrar ▾</span>
+        </summary>
 
-        <!-- 🚗 BLOQUE DESPLEGABLE: VOLK -->
-        <details style="background: #ffffff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); border: 1px solid #e0e0e0; overflow: hidden;">
-            <summary onclick="obtenerInventario('volk'); cargarVentasBanner('volk');" 
-                     style="background: #2c3e50; color: white; padding: 12px 20px; cursor: pointer; font-weight: bold; display: flex; justify-content: space-between; align-items: center; list-style: none; user-select: none;">
-                
-                <!-- Izquierda: Título y Contador -->
-                <div style="display: flex; align-items: center; gap: 12px;">
-                    <span>🚗 Inventario: Volk</span>
-                    <span id="contador-volk" style="font-size: 12px; background: rgba(0,0,0,0.25); padding: 4px 10px; border-radius: 10px; font-weight: normal;">Total: 0</span>
-                </div>
+        <div class="inv-scroll">
+            <table class="inv-table">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Precio Compra</th>
+                        <th>Precio</th>
+                        <th>Descuento</th>
+                        <th>Stock</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-inventario-glow"></tbody>
+            </table>
+        </div>
+    </details>
 
-                <!-- Derecha: Botón desplegable con margen izquierdo forzado -->
-                <span style="font-size: 11px; background: rgba(0,0,0,0.2); padding: 4px 10px; border-radius: 4px; margin-left: 20px;">abrir / cerrar ▾</span>
-            </summary>
-            
-            <div style="padding: 15px; overflow-x: auto;">
-                <table style="width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; min-width: 600px;">
-                    <thead>
-                        <tr style="background: #f8f9fa; border-bottom: 2px solid #dee2e6;">
-                            <th style="padding: 10px;">Nombre</th>
-                            <th style="padding: 10px;">Precio Compra</th>
-                            <th style="padding: 10px;">Precio</th>
-                            <th style="padding: 10px;">Descuento</th>
-                            <th style="padding: 10px;">Stock</th>
-                            <th style="padding: 10px;">Acción</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tabla-inventario-volk"></tbody>
-                </table>
+    <!-- 🚗 BLOQUE DESPLEGABLE: VOLK -->
+    <details class="inv-card">
+        <summary class="inv-summary inv-summary--volk"
+                 onclick="obtenerInventario('volk'); cargarVentasBanner('volk');">
+            <div class="inv-summary-left">
+                <span>🚗 Inventario: Volk</span>
+                <span id="contador-volk" class="inv-badge">Total: 0</span>
             </div>
-        </details>
+            <span class="inv-toggle-pill">abrir / cerrar ▾</span>
+        </summary>
 
-    </div>
+        <div class="inv-scroll">
+            <table class="inv-table">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Precio Compra</th>
+                        <th>Precio</th>
+                        <th>Descuento</th>
+                        <th>Stock</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-inventario-volk"></tbody>
+            </table>
+        </div>
+    </details>
+</div>
+
 
     <div style="width: 100%; overflow-x: auto; background: white; padding: 15px; border-radius: 8px; margin-top: 40px;">
         <table style="width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; min-width: 1000px;">
@@ -522,22 +682,134 @@
 
 
 
-<div style="display: flex; justify-content: center; gap: 15px; margin: 30px 0;">
-    <button onclick="registrarVentaTienda('glow')" class="btn-venta-glow">💎 Registrar Venta - Glow</button>
-    <button onclick="registrarVentaTienda('volk')" class="btn-venta-volk">👔 Registrar Venta - Volk</button>
+<style>
+    .acciones-footer-admin {
+        margin: 24px auto 32px;
+        padding: 16px 20px;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .grupo-acciones-admin {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .grupo-catalogo-admin {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .btn-admin-footer {
+        height: 40px;
+        padding: 0 16px;
+        border: none;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #ffffff;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        white-space: nowrap;
+        transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-admin-footer:hover {
+        filter: brightness(1.06);
+        transform: translateY(-1px);
+    }
+
+    .btn-venta-glow-nuevo {
+        background: linear-gradient(135deg, #d9a066 0%, #c08346 100%);
+    }
+
+    .btn-venta-volk-nuevo {
+        background: linear-gradient(135deg, #4b5563 0%, #374151 100%);
+    }
+
+    .btn-catalogo-pdf-nuevo {
+        background: #6A3005;
+    }
+
+    .select-catalogo-admin {
+        width: auto !important;
+        min-width: 135px;
+        max-width: 165px;
+        height: 40px;
+        padding: 0 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 10px;
+        background: #f9fafb;
+        color: #1f2937;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        flex: 0 0 auto;
+    }
+
+    @media (max-width: 768px) {
+        .acciones-footer-admin,
+        .grupo-acciones-admin {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .grupo-catalogo-admin {
+            flex-wrap: nowrap;
+            width: 100%;
+        }
+
+        .select-catalogo-admin {
+            flex: 1 1 auto;
+            min-width: 0;
+            max-width: none;
+        }
+
+        .btn-venta-glow-nuevo,
+        .btn-venta-volk-nuevo {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="acciones-footer-admin">
+    <div class="grupo-acciones-admin">
+        <button type="button" onclick="registrarVentaTienda('glow')" class="btn-admin-footer btn-venta-glow-nuevo">
+            💎 Registrar Venta - Glow
+        </button>
+        <button type="button" onclick="registrarVentaTienda('volk')" class="btn-admin-footer btn-venta-volk-nuevo">
+            👔 Registrar Venta - Volk
+        </button>
+    </div>
+
+    <!-- CONTROLES GENERADOR DE CATÁLOGO PDF -->
+    <div class="grupo-catalogo-admin">
+        <select id="tienda-catalogo-pdf" class="select-catalogo-admin">
+            <option value="glow">Glow</option>
+            <option value="volk">VOLK</option>
+        </select>
+
+        <button type="button" onclick="generarCatalogoPDF()" class="btn-admin-footer btn-catalogo-pdf-nuevo">
+            📄 Descargar Catálogo PDF
+        </button>
+    </div>
 </div>
 
-<!-- CONTROLES GENERADOR DE CATÁLOGO PDF -->
-<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 15px 0;">
-    <select id="tienda-catalogo-pdf" style="padding: 9px 12px; border-radius: 6px; border: 1px solid #ccc;">
-        <option value="glow">Glow By Mar</option>
-        <option value="volk">VOLK</option>
-    </select>
 
-    <button type="button" onclick="generarCatalogoPDF()" style="padding: 10px 16px; background: #6A3005; color: #fff; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">
-        📄 Descargar Catálogo PDF
-    </button>
-</div>
 
 <!-- PLANTILLA OCULTA DEL CATÁLOGO -->
 <div style="position: absolute; left: -9999px; top: 0;">
@@ -699,14 +971,14 @@ async function abrirReciboBancolombia(pedido) {
         const nodoOriginal = document.getElementById('recibo-modal-png');
     if (!nodoOriginal) return;
 
-    // Clon limpio fuera de pantalla para que html2canvas no herede estilos raros de Swal ni aplaste espacios
+        // Clon limpio fuera de pantalla para que html2canvas no herede estilos raros de Swal ni aplaste espacios
     const wrapperExport = document.createElement('div');
     wrapperExport.style.cssText = [
         'position:fixed',
         'left:-9999px',
         'top:0',
         'width:440px',
-        'padding:16px',
+        'padding:24px 16px 16px',
         'background:#ffffff',
         'z-index:-1',
         'font-family:Arial,Helvetica,sans-serif'
@@ -718,6 +990,8 @@ async function abrirReciboBancolombia(pedido) {
     clon.style.maxWidth = '408px';
     clon.style.margin = '0 auto';
     clon.style.boxShadow = 'none';
+    clon.style.borderRadius = '16px';
+    clon.style.overflow = 'hidden';
     clon.style.fontFamily = 'Arial,Helvetica,sans-serif';
     clon.style.letterSpacing = '0px';
     clon.style.wordSpacing = '2px';
@@ -730,6 +1004,7 @@ async function abrirReciboBancolombia(pedido) {
             el.textContent = el.textContent.replace(/\s+/g, ' ').trim();
         }
     });
+
 
     wrapperExport.appendChild(clon);
     document.body.appendChild(wrapperExport);

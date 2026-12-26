@@ -9,8 +9,11 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     
 <style>
+    @import url('https://fonts.googleapis.com/css2?family=Lato:wght@300;400;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Playfair+Display:ital,wght@0,500;1,500&display=swap');
+
     /* =========================================================================
-       🎨 1. PALETAS MAESTRAS DE VARIABLES (¡Aquí cambias los colores de la noche a la mañana!)
+       🎨 1. PALETAS MAESTRAS DE VARIABLES
        ========================================================================= */
     :root {
         /* --- TEMA GLOW (Por defecto) --- */
@@ -35,7 +38,14 @@
         --borde-mini-carrito: #17381b;
         --sombra-card: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04), inset 0 1px 1px 0 rgba(255, 255, 255, 0.9), inset 0 -2px 4px 0 rgba(0, 0, 0, 0.03);
         --color-stock: #111111;
-        --color-info:#6A3005;
+        --color-info: #6A3005;
+
+        /* Identidad Glow */
+        --radio-card: 14px;
+        --radio-badge: 999px;
+        --badge-bg: #f6ede2;
+        --badge-color: #6a3005;
+        --badge-border: rgba(106, 48, 5, 0.18);
     }
 
     body.volk {
@@ -60,7 +70,15 @@
         --bg-mini-carrito: #ffffff;
         --borde-mini-carrito: #DCD6CD;
         --sombra-card: 0 4px 15px rgba(59, 66, 56, 0.05);
-        --color-stock:#111111;
+        --color-stock: #111111;
+        --color-info: #3B4238;
+
+        /* Identidad VOLK (moda circular: bordes más sobrios) */
+        --radio-card: 6px;
+        --radio-badge: 4px;
+        --badge-bg: rgba(63, 77, 67, 0.12);
+        --badge-color: #2c3e35;
+        --badge-border: rgba(44, 62, 53, 0.24);
     }
 
     /* =========================================================================
@@ -73,16 +91,12 @@
         overflow-x: hidden;
     }
 
-    @import url('https://fonts.googleapis.com/css2?family=Lato:wght@300;400;600;700&display=swap');
-    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Playfair+Display:ital,wght@0,500;1,500&display=swap');
-
-    body { 
-        font-family: 'Lato', sans-serif; 
+    body {
+        font-family: 'Lato', sans-serif;
         background: var(--bg-principal);
         background-attachment: fixed;
         letter-spacing: 0.5px;
-        margin: 0; 
-        padding-top: 80px; 
+        padding-top: 80px;
         color: var(--texto-principal);
         transition: background 0.3s ease, color 0.3s ease;
     }
@@ -112,7 +126,7 @@
         background: linear-gradient(to right, #F6E6D3, #E7C196, #B88654) !important;
         color: #ffffff !important;
     }
-    
+
     body.volk .barra-superior-landing {
         background: #3B4238 !important;
         color: #F4F1EA !important;
@@ -153,12 +167,12 @@
     }
 
     /* =========================================================================
-       🛍️ 4. TARJETAS DE PRODUCTOS
+       🛍️ 4. TARJETAS DE PRODUCTOS (ESTILO EDITORIAL)
        ========================================================================= */
-    .contenedor { 
-        max-width: 1200px; 
-        margin: 5px auto; 
-        padding: 0 10px 20px 10px;
+    .contenedor {
+        max-width: 1200px;
+        margin: 12px auto 32px;
+        padding: 0 16px 24px;
     }
 
     h2.seccion-titulo {
@@ -168,124 +182,209 @@
         font-size: 24px;
         letter-spacing: 3px;
         text-transform: uppercase;
-        margin-bottom: 20px;
+        margin-bottom: 24px;
     }
 
-    #lista-productos { 
-        display: grid; 
-        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); 
-        gap: 35px; 
+    #lista-productos {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+        gap: 26px;
     }
 
-    .producto-card { 
+    .producto-card {
         background: var(--bg-tarjeta) !important;
-        border-radius: 16px !important; 
-        overflow: hidden; 
+        border-radius: var(--radio-card) !important;
+        overflow: hidden;
         box-shadow: var(--sombra-card) !important;
         border: 1px solid var(--borde-tarjeta) !important;
-        transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+        transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                    box-shadow 0.35s ease,
+                    border-color 0.35s ease;
         display: flex;
         flex-direction: column;
     }
 
-    .producto-card:hover { 
-        transform: translateY(-8px); 
-        box-shadow: 0 18px 35px -6px rgba(0, 0, 0, 0.12), 0 10px 15px -6px rgba(0, 0, 0, 0.06), inset 0 1px 1px 0 rgba(255, 255, 255, 1), inset 0 -2px 4px 0 rgba(0, 0, 0, 0.04) !important; 
+    .producto-card:hover {
+        transform: translateY(-5px);
+        border-color: rgba(106, 48, 5, 0.25) !important;
+        box-shadow: 0 16px 32px rgba(24, 18, 14, 0.1) !important;
     }
 
     .producto-imagen-wrapper {
         width: 100%;
-        aspect-ratio: 1 / 1; 
+        aspect-ratio: 1 / 1;
         overflow: hidden;
-        background-color: #ffffff;
+        background-color: #faf7f2;
         position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 12px; 
+        border-radius: calc(var(--radio-card) - 2px);
     }
 
-    .producto-card img { 
-        width: 99.4% !important; 
-        height: 99.5% !important; 
-        object-fit: cover !important; 
-        transition: transform 1.2s ease-out;
-        border-radius: 12px; 
+    .producto-card img {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+        display: block;
+        border-radius: 0 !important;
+        transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .producto-card:hover img {
-        transform: scale(1.06);
+        transform: scale(1.045);
     }
 
-    .producto-info { 
-        padding: 10px 0;
+    .producto-card img.img-fallback {
+        object-fit: contain !important;
+        padding: 16px;
+        background-color: #f6f3ee;
+    }
+
+    .producto-info {
+        padding: 16px 18px 18px;
         display: flex;
         flex-direction: column;
+        flex: 1;
         text-align: center;
-        
+        gap: 6px;
     }
 
     .producto-categoria {
         font-size: 10px;
         text-transform: uppercase;
-        letter-spacing: 2px;
+        letter-spacing: 2.2px;
         color: var(--color-categoria) !important;
-        margin-bottom: 8px;
+        margin-bottom: 2px;
         font-weight: 600;
     }
 
-    .producto-card h3 { 
-        margin: 0 0 8px 0; 
-        font-size: 19px;
-        font-weight: 700;
+    .producto-card h3 {
+        margin: 0;
+        font-family: 'Playfair Display', serif;
+        font-size: 17px;
+        font-weight: 500;
+        font-style: normal;
+        line-height: 1.3;
+        letter-spacing: 0.3px;
         color: var(--texto-oscuro) !important;
-        letter-spacing: 0.5px;
-        font-style: italic;
-        color:var(--color-info) !important;
     }
 
     .producto-desc {
         color: var(--texto-secundario) !important;
-        margin-bottom: 10px;
-        font-size: 14px;
+        margin: 2px 0 6px;
+        font-size: 13px;
+        line-height: 1.45;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
     }
 
     .producto-meta {
+        margin-top: auto;
+        padding-top: 12px;
+        border-top: 1px solid var(--borde-navbar);
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-top: 5px;
-        padding-top: 10px;
-        border-top: 1px solid var(--borde-navbar);
+        gap: 10px;
     }
 
-    .producto-precio { 
-        font-size: 19px; 
-        font-weight: 800;
+    .producto-precio {
+        font-size: 16px;
+        font-weight: 700;
         color: var(--texto-oscuro) !important;
-        letter-spacing: -0.5px;
+        letter-spacing: 0.2px;
     }
 
-    .producto-stock {
-        font-size: 11px;
+    .producto-stock,
+    .badge-stock {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 9px;
+        font-size: 10px;
         font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
-        color: var(--color-stock) !important;
+        letter-spacing: 0.9px;
+        border-radius: var(--radio-badge);
+        background: var(--badge-bg);
+        color: var(--badge-color);
+        border: 1px solid var(--badge-border);
+        white-space: nowrap;
     }
 
-        /* Estilo infantil sutil (solo VOLK) */
+    .badge-stock--suave {
+        background: transparent;
+        border-color: transparent;
+        padding-inline: 0;
+        opacity: 0.72;
+        text-transform: none;
+        letter-spacing: 0.2px;
+        font-size: 11px;
+    }
+
+    .badge-stock--agotado {
+        background: #f5e8e8;
+        color: #7d2929;
+        border-color: rgba(125, 41, 41, 0.22);
+    }
+
+    .micro-confianza {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 12px;
+        font-size: 11.5px;
+        line-height: 1.4;
+        color: var(--texto-secundario);
+    }
+
+    .micro-confianza--card {
+        display: none !important;
+        margin-top: 6px;
+        font-size: 10.5px;
+        opacity: 0.85;
+    }
+
+    .micro-confianza--carrito {
+        margin-top: 12px;
+        padding: 10px 12px;
+        border-radius: calc(var(--radio-card) - 4px);
+        background: rgba(0, 0, 0, 0.03);
+        border: 1px solid var(--borde-tarjeta);
+        justify-content: center;
+        text-align: center;
+    }
+
+    /* Estilo infantil sutil (solo VOLK) */
     body.volk .producto-card.tarjeta-infantil {
-        background: #fffdf7 !important;
-        border: 2px dashed #f3c6d3 !important;
-        box-shadow: 0 6px 16px rgba(243, 198, 211, 0.35) !important;
+        background: #fffdfb !important;
+        border: 1px solid #ead4dc !important;
+        box-shadow: 0 8px 20px rgba(180, 130, 150, 0.12) !important;
     }
 
     body.volk .sticker-badge.infantil {
-        background: #fff3f7;
-        border: 1px solid #f3c6d3;
+        background: #fdf2f6;
+        border: 1px solid #ecc9d6;
     }
 
+    @media (max-width: 600px) {
+        #lista-productos {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .producto-info {
+            padding: 12px 10px 14px;
+        }
+
+        .producto-card h3 {
+            font-size: 14px;
+        }
+
+        .producto-precio {
+            font-size: 14px;
+        }
+    }
 
     /* =========================================================================
        🔘 5. BOTONES Y ACCIONES
@@ -359,16 +458,16 @@
        ========================================================================= */
     .carrito-flotante {
         position: fixed;
-        bottom: 75px;      
-        right: 5px;      
-        background-color: var(--bg-carrito); 
+        bottom: 75px;
+        right: 5px;
+        background-color: var(--bg-carrito);
         color: var(--texto-carrito);
-        border: 1px solid var(--borde-carrito); 
+        border: 1px solid var(--borde-carrito);
         width: 60px;
         height: 60px;
-        border-radius: 50px; 
+        border-radius: 50px;
         cursor: pointer;
-        z-index: 4000;    
+        z-index: 4000;
         box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
         display: flex;
         align-items: center;
@@ -377,21 +476,21 @@
     }
 
     .carrito-flotante:hover {
-        transform: scale(1.1) translateY(-3px); 
-        background-color: var(--color-boton-hover); 
+        transform: scale(1.1) translateY(-3px);
+        background-color: var(--color-boton-hover);
         color: #ffffff;
     }
 
     .carrito-contenido {
         position: relative;
-        font-size: 22px; 
+        font-size: 22px;
     }
 
     .contador-burbuja {
         position: absolute;
         top: -12px;
         right: -12px;
-        background-color: var(--color-boton); 
+        background-color: var(--color-boton);
         color: #ffffff;
         font-family: 'Montserrat', sans-serif;
         font-size: 11px;
@@ -406,15 +505,15 @@
     }
 
     .mini-carrito-dropdown {
-        display: none;            
-        position: fixed !important; 
-        bottom: 100px;             
-        right: 30px;              
+        display: none;
+        position: fixed !important;
+        bottom: 100px;
+        right: 30px;
         background: var(--bg-mini-carrito);
         border: 1px solid var(--borde-mini-carrito);
         border-radius: 15px;
         box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-        z-index: 5000;            
+        z-index: 5000;
         width: 290px;
         max-height: 400px;
         overflow-y: auto;
@@ -455,81 +554,67 @@
     }
 
     .btn-cerrar-modal {
-    position: absolute;
-    top: 15px;
-    right: 20px;
-    background: transparent;
-    border: none;
-    font-size: 24px;
-    font-weight: bold;
-    color: var(--texto-principal);
-    cursor: pointer;
-    transition: transform 0.2s ease, color 0.2s ease;
-    z-index: 10;
-}
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        background-color: var(--borde-tarjeta);
+        border: 1px solid var(--borde-navbar);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        font-weight: bold;
+        color: var(--texto-principal);
+        cursor: pointer;
+        transition: all 0.2s ease;
+        z-index: 10;
+    }
 
-.btn-cerrar-modal {
-    position: absolute;
-    top: 15px;
-    right: 15px;
-    width: 35px;
-    height: 35px;
-    border-radius: 50%; /* 👈 Esto lo vuelve un círculo perfecto */
-    background-color: var(--borde-tarjeta); /* Un fondo suave acorde a la paleta */
-    border: 1px solid var(--borde-navbar);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 18px;
-    font-weight: bold;
-    color: var(--texto-principal);
-    cursor: pointer;
-    transition: all 0.2s ease;
-    z-index: 10;
-}
-
-.btn-cerrar-modal:hover {
-    background-color: var(--color-boton-hover); /* Cambia al color de hover de tus botones */
-    color: #ffffff; /* La X se vuelve blanca al pasar el cursor */
-    transform: scale(1.1);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
-}
+    .btn-cerrar-modal:hover {
+        background-color: var(--color-boton-hover);
+        color: #ffffff;
+        transform: scale(1.1);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
 
     /* =========================================================================
        💳 7. SECCIÓN DE PAGO Y CHECKOUT (MODAL FLOTANTE CON FONDO OPACO)
        ========================================================================= */
-       
-    /* Capa oscura de fondo (Overlay) para opacar la tienda cuando se abre el carrito */
     #overlay-carrito {
-        display: none; /* Oculto por defecto */
+        display: none;
         position: fixed;
-        top: 0;
-        left: 0;
+        inset: 0;
         width: 100%;
         height: 100%;
-        background-color: rgba(0, 0, 0, 0.6); /* Oscurece el fondo */
-        backdrop-filter: blur(4px); /* Efecto difuminado elegante estilo app */
-        z-index: 4999; /* Justo debajo del carrito flotante */
+        background-color: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(4px);
+        z-index: 4999;
+    }
+
+    .swal2-container {
+        z-index: 9999 !important;
     }
 
     #seccion-carrito-completo {
-        display: none; /* Oculto por defecto */
+        display: none;
         position: fixed !important;
         top: 50% !important;
         left: 50% !important;
-        transform: translate(-50%, -50%) !important; /* Lo centra perfectamente en la pantalla */
+        transform: translate(-50%, -50%) !important;
         background: var(--bg-tarjeta);
         padding: 30px;
-        border-radius: 16px;
+        border-radius: var(--radio-card);
         box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
         border: 1px solid var(--borde-tarjeta);
         width: 90%;
-        max-width: 650px; /* Un ancho cómodo para formulario y tabla */
-        max-height: 85vh; /* Evita que se salga de la pantalla verticalmente */
-        overflow-y: auto; /* Scroll interno si la factura es muy larga */
+        max-width: 650px;
+        max-height: 85vh;
+        overflow-y: auto;
         box-sizing: border-box;
-        z-index: 5000; /* Por encima de todo */
-        position: relative;
+        z-index: 5000;
     }
 
     #seccion-carrito-completo input,
@@ -588,12 +673,6 @@
         display: none !important;
     }
 
-    body.volk .logo-volk,
-    body.volk .texto-volk,
-    body.volk .sub-volk {
-        display: block !important;
-    }
-
     .sticker-badge {
         position: absolute;
         top: 10px;
@@ -623,63 +702,142 @@
     }
 </style>
 
+
 </head>
 <body>
 
-    <!-- Barra para volver a la Landing Page -->
-<div class="barra-superior-landing" style="padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; font-family: sans-serif; font-size: 14px; position: sticky; top: 0; z-index: 1000;">
-    <span>✨ ¿Y de que te antojas hoy?</span>
-    <a href="/landing.html" class="btn-inicio-barra" style="text-decoration: none; padding: 5px 15px; border-radius: 15px; font-weight: bold; transition: background 0.3s;">🏠 </a>
+    <!-- ================= CABECERA MODERNA (GLOW / VOLK) ================= -->
+<style>
+    .top-announcement {
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        width: 100%;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 7px 18px;
+        background: linear-gradient(90deg, #F6E6D3 0%, #E7C196 55%, #C99663 100%);
+        color: #2b1a0e;
+        font-family: 'Montserrat', sans-serif;
+        border-bottom: 1px solid rgba(106, 48, 5, 0.12);
+    }
+
+    .top-announcement,
+    .top-announcement .top-announcement__greeting,
+    .top-announcement .top-announcement__ticker {
+        color: #2b1a0e !important;
+    }
+
+    .top-announcement--volk {
+        background: linear-gradient(90deg, #2b332d 0%, #3f4d43 55%, #242c27 100%);
+        color: #F4F1EA !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .top-announcement--volk .top-announcement__greeting,
+    .top-announcement--volk .top-announcement__ticker,
+    .top-announcement--volk span,
+    .top-announcement--volk i,
+    .top-announcement--volk svg {
+        color: #F4F1EA !important;
+        fill: currentColor;
+    }
+
+    .top-announcement__greeting {
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+        opacity: 0.95;
+    }
+
+    .top-announcement__ticker {
+        flex: 1;
+        text-align: center;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1.6px;
+        text-transform: uppercase;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .top-announcement__home {
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.85);
+        color: #6A3005 !important;
+        white-space: nowrap;
+        transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .top-announcement--volk .top-announcement__home {
+        background: #F4F1EA !important;
+        color: #242C27 !important;
+    }
+
+    .top-announcement__home:hover {
+        transform: translateY(-1px);
+    }
+
+    .top-announcement--volk .top-announcement__home:hover {
+        background: #E2DDD2 !important;
+        color: #1B211D !important;
+    }
+
+    .navbar-modern {
+        width: 100%;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 16px 20px;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid #ece7e1;
+    }
+
+    @media (max-width: 640px) {
+        .top-announcement {
+            padding: 7px 12px;
+            gap: 8px;
+        }
+
+        .top-announcement__greeting {
+            display: none;
+        }
+
+        .top-announcement__ticker {
+            font-size: 9.5px;
+            letter-spacing: 1px;
+        }
+    }
+</style>
+
+
+<div id="barra-ofertas" class="top-announcement">
+    <span class="top-announcement__greeting">¿Y de qué te antojas hoy?</span>
+
+    <div class="top-announcement__ticker">
+        <span id="texto-oferta" style="transition: opacity 0.45s ease;">
+            ✨ Brilla con luz propia, te mereces todo lo lindo ✨
+        </span>
+    </div>
+
+    <a href="/landing.html" class="top-announcement__home">Inicio</a>
 </div>
 
+<nav class="navbar navbar-modern">
+    <!-- Mantén aquí tu logo, enlaces y botones del carrito/buscador -->
+</nav>
 
-    <div id="barra-ofertas" style="
-    background: linear-gradient(to right, #F6E6D3, #E7C196, #B88654);
-    color: #111111;
-    text-align: center;
-    padding: 6px 15px;
-    font-family: 'Montserrat', sans-serif;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    width: 100%;
-    box-sizing: border-box;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-">
-    <span id="texto-oferta" style="transition: opacity 0.5s ease;">✨ BRILLA CON LUZ PROPIA, TE MERECES TODO LO LINDO. ✨</span>
-</div>
-
-<!-- 🌍 Barra de ofertas exclusiva para VOLK -->
-<div id="barra-ofertas-volk" style="
-    display: none; /* Por defecto oculta, el JS la prende solo si es VOLK */
-    background: linear-gradient(to right, #3b3842, #5a6655, #4d5749);
-    color: #ffffff;
-    text-align: center;
-    padding: 6px 15px;
-    font-family: 'Montserrat', sans-serif;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    width: 100%;
-    box-sizing: border-box;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
-    <span id="texto-oferta-volk" style="transition: opacity 0.5s ease; color: #eb0808; ">♻️ DALE UNA SEGUNDA OPORTUNIDAD A LA MODA Y VÍSTETE CON ESTILO ÚNICO. ♻️</span>
-</div>
-
-<!-- NAVBAR Y LOGO (Justo debajo, sin márgenes raros) -->
-<nav class="navbar" style="
-    width: 100%; 
-    display: flex; 
-    flex-direction: column; 
-    align-items: center; 
-    justify-content: center; 
-    padding: 20px 0; 
-    background: color(white);
-    border-bottom: 1px solid #eaeaea;
-    box-sizing: border-box;
-">
     
     <!-- 🖼️ Logo Dinámico según la Tienda -->
         <div style="display: flex; flex-direction: column; align-items: center; text-align: center;">
@@ -773,6 +931,11 @@
             <h4 style="color: #111; font-size: 20px; margin: 0 0 10px 0; font-weight: 700; text-align: center;" id="total-precio-real">
                 Total a Pagar: $0 COP
             </h4>
+                
+
+    <div id="micro-confianza-carrito" class="micro-confianza micro-confianza--carrito"></div>
+
+    
 
             <button type="button" onclick="cerrarCompraCliente()" style="background: #6A3005; color: white; border: none; padding: 12px; border-radius: 15px; cursor: pointer; font-weight: bold; font-size: 15px; text-transform: uppercase; letter-spacing: 1px; font-family: 'Montserrat', sans-serif; width: 100%;">
                 Finalizar Pedido 
@@ -826,126 +989,73 @@
     
 
 <script>
-    document.addEventListener("DOMContentLoaded", function() {
-        // --- 1. LÓGICA DEL CÓDIGO QR ---
-        const boton = document.getElementById('boton-qr');
-        const contenedor = document.getElementById('contenedor-qr');
+    document.addEventListener("DOMContentLoaded", function () {
+        const esVolk = window.location.pathname.toLowerCase().includes("volk");
+        const barraOfertas = document.getElementById("barra-ofertas");
+        const barraTexto = document.getElementById("texto-oferta");
 
-        if (boton && contenedor) {
-            boton.addEventListener('click', () => {
-                if (contenedor.style.display === 'none') {
-                    contenedor.style.display = 'block';
-                } else {
-                    contenedor.style.display = 'none';
-                }
-            });
-        }
+        const rotarMensajes = (mensajes, intervaloMs = 4200) => {
+            if (!barraTexto || !Array.isArray(mensajes) || mensajes.length === 0) return;
+            let idx = 0;
+            barraTexto.textContent = mensajes[0];
 
-        // --- 2. MULTI-TENANCY: DETECTAR SI ESTAMOS EN VOLK O GLOW ---
-        const esvolk = window.location.pathname.includes('volk');
+            setInterval(() => {
+                barraTexto.style.opacity = "0";
+                setTimeout(() => {
+                    idx = (idx + 1) % mensajes.length;
+                    barraTexto.textContent = mensajes[idx];
+                    barraTexto.style.opacity = "1";
+                }, 400);
+            }, intervaloMs);
+        };
 
-        if (esvolk) {
-            // Ocultar cinta de cuidados de joyas
-            const cintaCuidados = document.querySelector('.cinta-cuidados-container') || document.querySelector('[class*="cinta"]');
+        if (esVolk) {
+            if (barraOfertas) {
+                barraOfertas.classList.add("top-announcement--volk");
+            }
+
+            const cintaCuidados = document.querySelector(".cinta-cuidados-container") || document.querySelector('[class*="cinta"]');
             if (cintaCuidados) {
-                cintaCuidados.style.display = 'none';
+                cintaCuidados.style.display = "none";
             }
 
-            // Cambiar estilos del banner superior para VOLK
-            const contenedorOfertas = document.getElementById('texto-oferta');
-            if (contenedorOfertas && contenedorOfertas.parentElement) {
-                contenedorOfertas.parentElement.style.background = 'linear-gradient(to right, #3b4238, #5a6655, #4d5749)';
+            // Reemplazos de marca solo en nodos de texto (evita recorrer todo el DOM con *)
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            let nodo;
+            while ((nodo = walker.nextNode())) {
+                if (!nodo.nodeValue || !nodo.nodeValue.trim()) continue;
+                nodo.nodeValue = nodo.nodeValue
+                    .replace(/GLOW BY MAR/g, "VOLK")
+                    .replace(/Glow by Mar/g, "VOLK")
+                    .replace(/CONÉCTATE CON GLOW/g, "CONÉCTATE CON VOLK")
+                    .replace(/NUESTRA COLECCIÓN DE ACCESORIOS/g, "NUESTRA COLECCIÓN DE ROPA");
             }
 
-            // Traducir textos de la marca en toda la interfaz (incluyendo Footer)
-            document.querySelectorAll('*').forEach(el => {
-                if (el.children.length === 0) {
-                    if (el.textContent.includes('GLOW BY MAR')) {
-                        el.textContent = el.textContent.replace(/GLOW BY MAR/g, 'VOLK');
-                    }
-                    if (el.textContent.includes('Glow by Mar')) {
-                        el.textContent = el.textContent.replace(/Glow by Mar/g, 'VOLK');
-                    }
-                    if (el.textContent.includes('CONÉCTATE CON GLOW')) {
-                        el.textContent = el.textContent.replace('CONÉCTATE CON GLOW', 'CONÉCTATE CON VOLK');
-                    }
-                    if (el.textContent.includes('NUESTRA COLECCIÓN DE ACCESORIOS')) {
-                        el.textContent = "NUESTRA COLECCIÓN DE ROPA";
-                    }
-                }
+            document.querySelectorAll("button, .btn, .agregar").forEach((el) => {
+                el.style.backgroundColor = "#2c3e50";
             });
 
-            // Cambiar color de botones para VOLK
-            document.querySelectorAll('button, .btn, .agregar').forEach(el => {
-                el.style.backgroundColor = '#2c3e50'; 
-            });
-            
             document.title = "VOLK - Moda y Ropa";
 
-            // --- MENSAJES ROTATIVOS EXCLUSIVOS PARA VOLK ---
-            const ofertasVolk = [
-                "♻️ DALE UNA SEGUNDA OPORTUNIDAD A LA MODA Y VÍSTETE CON ESTILO ÚNICO ♻️",
-                "🍃 MENOS DESPERDICIO, MÁS PERSONALIDAD. CADA PRENDA TIENE UNA HISTORIA 🍃",
-                "🌿 MODA CIRCULAR: EXCLUSIVIDAD Y SOSTENIBILIDAD CON ESTILO PROPIO 🌿",
-                "💚 HECHO CON HISTORIA, RESCATADO CON AMOR 💚",
-                "🛍️ NO VENDEMOS ROPA VIEJA, RESCATAMOS PRENDAS CON ESTILO 🛍️"
-            ];
-
-            let ofertaVolkActual = 0;
-            const barraTextoVolk = document.getElementById('texto-oferta');
-
-                    
-
-if (barraTextoVolk) {
-    // 💥 1. Inyectar regla CSS con máxima prioridad (!important)
-    const estiloForzado = document.createElement('style');
-    estiloForzado.innerHTML = `
-        #texto-oferta, #texto-oferta * {
-            color: #f4e8c1 !important; /* 👈 Pon aquí el color de letra que quieras (ej: #ffffff, #2c3e50, #f4e8c1) */
-        }
-    `;
-    document.head.appendChild(estiloForzado);
-
-    // 2. Cargar el primer mensaje
-    barraTextoVolk.innerHTML = ofertasVolk[0];
-
-    // 3. Rotación de mensajes
-    setInterval(() => {
-        barraTextoVolk.style.opacity = 0;
-        setTimeout(() => {
-            ofertaVolkActual = (ofertaVolkActual + 1) % ofertasVolk.length;
-            barraTextoVolk.innerHTML = ofertasVolk[ofertaVolkActual];
-            barraTextoVolk.style.opacity = 1;
-        }, 500);
-    }, 4500);
-}
-
+            rotarMensajes([
+                "♻️ Dale una segunda oportunidad a la moda y vístete con estilo único",
+                "🍃 Menos desperdicio, más personalidad. Cada prenda tiene una historia",
+                "🌿 Moda circular: exclusividad y sostenibilidad con estilo propio",
+                "💚 Hecho con historia, rescatado con amor",
+                "🛍️ No vendemos ropa vieja, rescatamos prendas con estilo"
+            ], 4500);
         } else {
-            // Si es Glow: Ejecutar las ofertas y mensajes de joyería normales
-            const ofertas = [
-                "✨ Brilla con luz propia, te mereces todo lo lindo ✨",
-                "💖 Cada detalle cuenta, porque tú eres única y especial 💖",
-                "🌸 Lleva contigo la elegancia de sentirte segura y radiante 🌸",
-                "🎀 Un pequeño toque de brillo para la mujer increíble que eres 🎀",
-                "🌷 Date el gusto de brillar hoy y siempre 🌷"
-            ];
-
-            let ofertaActual = 0;
-            const barraTexto = document.getElementById('texto-oferta');
-
-            if (barraTexto) {
-                setInterval(() => {
-                    barraTexto.style.opacity = 0;
-                    setTimeout(() => {
-                        ofertaActual = (ofertaActual + 1) % ofertas.length;
-                        barraTexto.innerHTML = ofertas[ofertaActual];
-                        barraTexto.style.opacity = 1;
-                    }, 500);
-                }, 4000);
-            }
+            rotarMensajes([
+                "✨ Brilla con luz propia, te mereces todo lo lindo",
+                "💖 Cada detalle cuenta, porque tú eres única y especial",
+                "🌸 Lleva contigo la elegancia de sentirte segura y radiante",
+                "🎀 Un pequeño toque de brillo para la mujer increíble que eres",
+                "🌷 Date el gusto de brillar hoy y siempre"
+            ], 4000);
         }
     });
 </script>
+
 
 <!-- MODAL: PRODUCTO DEL DÍA (CON LA "X" BIEN UBICADA) -->
 <div id="modal-producto-dia" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9999; justify-content: center; align-items: center; backdrop-filter: blur(3px);">
@@ -1162,74 +1272,99 @@ function poblarFiltroCategorias(productos) {
     }
 }
 
+const FALLBACK_SVG_DATA =
+    'data:image/svg+xml;utf8,' +
+    encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+            <rect width="400" height="400" fill="#f4f1ea"/>
+            <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle"
+                  fill="#7a7267" font-family="sans-serif" font-size="16">Imagen no disponible</text>
+        </svg>`
+    );
+
+function escaparAtributo(valor = '') {
+    return String(valor)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+
+function obtenerBadgeStock(stockActual) {
+    const cantidad = Number(stockActual) || 0;
+    if (cantidad <= 0) {
+        return `<span class="badge-stock badge-stock--agotado">Agotado</span>`;
+    }
+    if (cantidad === 1) {
+        return `<span class="badge-stock">Última unidad</span>`;
+    }
+    if (cantidad <= 3) {
+        return `<span class="badge-stock badge-stock--suave">Quedan ${cantidad}</span>`;
+    }
+    return '';
+}
+
 function renderizarProductosFiltrados(productosA_Mostrar) {
     const contenedor = document.getElementById('lista-productos');
     if (!contenedor) return;
     contenedor.innerHTML = '';
 
-    if (productosA_Mostrar.length === 0) {
+    if (!productosA_Mostrar || productosA_Mostrar.length === 0) {
         contenedor.innerHTML = `<p style="grid-column: 1/-1; text-align: center; font-weight: 600; color: #555; margin-top: 20px;">"Pronto tendremos sorpresas, en estos momentos estamos alistando nuevos diseños y piezas exclusivas para ti."</p>`;
         return;
     }
 
-    // 💡 ORDENAMIENTO ALFABÉTICO POR CATEGORÍA (Y secundariamente por nombre)
+    // Ordenamiento alfabético por categoría y secundariamente por nombre
     productosA_Mostrar.sort((a, b) => {
         const catA = (a.categoria || '').toLowerCase().trim();
         const catB = (b.categoria || '').toLowerCase().trim();
-
         if (catA < catB) return -1;
         if (catA > catB) return 1;
 
-        // Si tienen la misma categoría, los ordena alfabéticamente por nombre
         const nombreA = (a.nombre || '').toLowerCase().trim();
         const nombreB = (b.nombre || '').toLowerCase().trim();
         return nombreA.localeCompare(nombreB);
     });
 
+    const esVolk = window.location.pathname.includes('volk') || document.body.classList.contains('volk');
+    
     productosA_Mostrar.forEach(prod => {
-        // 1. Imagen blindada (soporta Cloudinary o respaldos locales)
-        let urlImagen = 'default.jpg';
-
+        // 1. Imagen con fallback limpio
+        let urlImagen = '';
         if (prod.imagen && !prod.imagen.includes('default.jpg')) {
             urlImagen = prod.imagen;
         } else if (prod.foto && !prod.foto.includes('default.jpg')) {
             urlImagen = prod.foto;
         }
+        const srcImagen = urlImagen && urlImagen.startsWith('http') ? urlImagen : FALLBACK_SVG_DATA;
 
-        const rutaImagen = urlImagen && urlImagen.startsWith('http')
-            ? urlImagen
-            : '';
-
-        const stockActual = prod.cantidadStock !== undefined ? prod.cantidadStock : (prod.stock || 0);
+        const stockActual = prod.cantidadStock !== undefined ? Number(prod.cantidadStock) : Number(prod.stock || 0);
         const estaAgotado = stockActual <= 0;
 
-        // 2. Descuento
-        const descuento = parseInt(prod.descIndividual || prod.descuento || 0);
-
-        // 3. Matemáticas de precio
+        // 2. Descuento y precios
+        const descuento = parseInt(prod.descIndividual || prod.descuento || 0, 10) || 0;
         const precioOriginal = parseFloat(prod.precio || prod.precioVenta || 0);
         const precioFinal = descuento > 0 ? (precioOriginal * (1 - descuento / 100)) : precioOriginal;
 
-        // 4. HTML de Precios y Badge
         let htmlPrecios = '';
         let htmlBadge = '';
 
         if (descuento > 0) {
             htmlPrecios = `
                 <div style="display: flex; flex-direction: column; align-items: center;">
-                    <span style="text-decoration: line-through; color: #a5a5a5; font-size: 15px;">$${precioOriginal.toLocaleString('es-CO')}</span>
-                    <span style="color: #2c3539; font-weight: bold; font-size: 20px;">$${precioFinal.toLocaleString('es-CO')}</span>
+                    <span style="text-decoration: line-through; color: #a5a5a5; font-size: 13px;">$${precioOriginal.toLocaleString('es-CO')}</span>
+                    <span class="producto-precio" style="font-size: 18px;">$${precioFinal.toLocaleString('es-CO')}</span>
                 </div>`;
-            htmlBadge = `
+            htmlBadge += `
                 <div style="position: absolute; top: 10px; left: 9px; background: #f7f3eb; color: #5c4d37; border: 1px solid #d4af37; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; font-family: 'Montserrat', sans-serif; letter-spacing: 1px; box-shadow: 0 2px 8px rgba(0,0,0,0.12); z-index: 1;">
                     ✨ ${descuento}% OFF
                 </div>`;
         } else {
-            htmlPrecios = `<span style="font-weight: bold; font-size: 17px;">$${precioOriginal.toLocaleString('es-CO')}</span>`;
+            htmlPrecios = `<span class="producto-precio">$${precioOriginal.toLocaleString('es-CO')}</span>`;
         }
 
-        // 5. Tienda, categoría y estilo infantil en VOLK
-        const esVolk = window.location.pathname.includes('volk') || document.body.classList.contains('volk');
+        // 3. Stickers de marca en VOLK
         const categoriaProd = (prod.categoria || '').toLowerCase().trim();
         let esInfantil = false;
 
@@ -1244,35 +1379,40 @@ function renderizarProductosFiltrados(productosA_Mostrar) {
             }
         }
 
-        // Limpiar el nombre automáticamente si trae la categoría pegada al inicio
-        let nombreLimpio = prod.nombre || '';
+        // 4. Limpieza del nombre
+        let nombreLimpio = (prod.nombre || '').trim();
         if (prod.categoria) {
             const catLower = prod.categoria.toLowerCase().trim();
-            const nombreLower = nombreLimpio.toLowerCase().trim();
-            if (nombreLower.startsWith(catLower)) {
+            if (nombreLimpio.toLowerCase().startsWith(catLower)) {
                 nombreLimpio = nombreLimpio.substring(prod.categoria.length).trim();
             }
         }
+        const nombreSeguro = escaparAtributo(nombreLimpio);
 
-        // 6. Construcción de la tarjeta
+        // 5. Tarjeta
         const tarjeta = document.createElement('div');
         tarjeta.className = esInfantil ? 'producto-card tarjeta-infantil' : 'producto-card';
         tarjeta.style.position = 'relative';
         tarjeta.innerHTML = `
             ${htmlBadge}
             <div class="producto-imagen-wrapper">
-                ${rutaImagen ? `<img src="${rutaImagen}" alt="${nombreLimpio}">` : `<div style="display:flex; align-items:center; justify-content:center; height:100%; color:#aaa;">Sin imagen</div>`}
+                <img
+                    src="${escaparAtributo(srcImagen)}"
+                    alt="${nombreSeguro}"
+                    loading="lazy"
+                    decoding="async"
+                    onerror="if (this.dataset.fallbackDone) return; this.dataset.fallbackDone = '1'; this.classList.add('img-fallback'); this.src = '${FALLBACK_SVG_DATA}';"
+                >
             </div>
             <div class="producto-info">
-                <h3>${nombreLimpio}</h3>
-                <div class="producto-meta" style="display: flex; flex-direction: column; align-items: center;">
+                <h3>${nombreSeguro}</h3>
+                <div class="producto-meta" style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
                     ${htmlPrecios}
-                    <span class="producto-stock" style="margin-top: 7px; color: ${estaAgotado ? '#ffee8c' : '#009293'}; font-size: 14px;">
-                        ${estaAgotado ? ' ' : 'Disponibles: ' + stockActual}
-                    </span>
+                    ${obtenerBadgeStock(stockActual)}
                 </div>
+                
                 <button class="btn-agregar ${estaAgotado ? 'btn-agotado' : ''}"
-                    onclick="agregarAlCarrito('${prod._id}')"
+                    onclick="agregarAlCarrito('${escaparAtributo(prod._id)}')"
                     title="${estaAgotado ? 'Agotado' : 'Agregar al carrito'}"
                     ${estaAgotado ? 'disabled' : ''}>
                     ${estaAgotado ? '❌' : '<i class="fas fa-shopping-cart" style="font-size: 13px;"></i>'}
@@ -1282,6 +1422,7 @@ function renderizarProductosFiltrados(productosA_Mostrar) {
         contenedor.appendChild(tarjeta);
     });
 }
+
 
 
     // 🔥 FILTRO INTELIGENTE CORREGIDO PARA COMPARAR PLURALES/SINGULARES Y MINÚSCULAS
@@ -1370,6 +1511,17 @@ function renderizarProductosFiltrados(productosA_Mostrar) {
         document.getElementById('carrito-emergente').classList.toggle('activo');
     }
 
+    function actualizarMicroConfianzaCarrito() {
+    const el = document.getElementById('micro-confianza-carrito');
+    if (!el) return;
+
+    const esVolk = window.location.pathname.includes('volk') || document.body.classList.contains('volk');
+    el.textContent = esVolk
+        ? '♻️ Moda circular verificada · Medios de pago locales · Envío en Medellín y nacional'
+        : '✨ Cambios por defecto · Nequi · Envío en Medellín y nacional';
+}
+
+
     function irAlCarritoCompleto() {
     const seccion = document.getElementById('seccion-carrito-completo');
     const overlay = document.getElementById('overlay-carrito'); // 👈 Tu capa oscura de fondo
@@ -1385,14 +1537,18 @@ function renderizarProductosFiltrados(productosA_Mostrar) {
     document.body.style.overflow = 'hidden';
 
     // Opcional: cerrar el mini-carrito si estaba abierto
+        // Opcional: cerrar el mini-carrito si estaba abierto
     const miniCarrito = document.getElementById('carrito-emergente');
     if (miniCarrito) {
         miniCarrito.style.display = 'none'; // Por si usa display
         miniCarrito.classList.remove('activo'); // 👈 Quita la clase activa por si la usa
         miniCarrito.classList.remove('show');   // 👈 Por si acaso usa otra clase común
-    
     }
+
+    actualizarMicroConfianzaCarrito();
 }
+
+
 
 function cerrarCarritoCompleto() {
     const seccion = document.getElementById('seccion-carrito-completo');
@@ -1401,9 +1557,9 @@ function cerrarCarritoCompleto() {
     if (seccion) seccion.style.display = 'none';
     if (overlay) overlay.style.display = 'none';
 
-    // Devuelve el scroll normal a la página
-    document.body.style.overflow = 'auto';
+    document.body.style.overflow = ''; // Devuelve el scroll
 }
+
 
     function actualizarInterfazCarrito() {
     const itemsMiniContenedor = document.getElementById('items-mini-contenedor');
@@ -1634,39 +1790,48 @@ function eliminarDelCarrito(idProducto) {
         const resultado = await respuesta.json();
 
         if (respuesta.ok && resultado.exito) {
-            if (respuesta.ok && resultado.exito) {
-            // Armamos el texto limpio sin asteriscos feos y con el detalle necesario
-            const mensajewp = `Hola! Acabo de realizar un pedido en Glow By Mar.\n\nSoy: ${nombre}\n\n¡Adjunto mi comprobante de pago para finalizar la orden!`;
-            const numeroTuyo = "573000000000"; // Reemplaza con tu número de WhatsApp real
+    // 1. Cierra el modal y el overlay opaco antes de mostrar SweetAlert2
+    cerrarCarritoCompleto();
 
-            Swal.fire({
-                title: '¡Pedido Registrado con Éxito! 🌸',
-                text: 'Recuerda enviarnos tu comprobante de pago al WhatsApp y así procesar el envío.',
-                icon: 'warning', // Un icono de advertencia amigable para el comprobante
-                confirmButtonText: 'Aceptar',
-                confirmButtonColor: '#6a3005'
-            }).then(() => {
-                // Redirigir a WhatsApp con el texto bien codificado
-                window.open(`https://wa.me/${numeroTuyo}?text=${encodeURIComponent(mensajewp)}`, '_blank');
-            });
-        }
-
-            // Limpieza
-            carrito = [];
-            localStorage.removeItem('carrito-tienda');
-            document.getElementById('envio-nombre').value = '';
-            document.getElementById('envio-telefono').value = '';
-            document.getElementById('envio-direccion').value = '';
-
-            cargarProductos();
-            actualizarInterfazCarrito();
-        } else {
-            Swal.fire({ title: 'Error', text: resultado.mensaje, icon: 'error' });
-        }
-    } catch (error) {
-        console.error('Error:', error);
+    // 2. Limpia el estado del carrito de una vez
+    carrito = [];
+    localStorage.removeItem('carrito-tienda');
+    document.getElementById('envio-nombre').value = '';
+    document.getElementById('envio-telefono').value = '';
+    if (typeof actualizarInterfazCarrito === 'function') {
+        actualizarInterfazCarrito();
     }
+
+    const mensajewp = `Hola! Acabo de realizar un pedido en Glow By Mar.\n\nSoy: ${nombre}\n\nAdjunto mi comprobante de pago para finalizar la orden!`;
+    const numeroTuyo = "573000000000";
+
+    Swal.fire({
+        title: '¡Pedido Registrado con Éxito! 🌸',
+        text: 'Recuerda enviarnos tu comprobante de pago al WhatsApp y así procesar el envío.',
+        icon: 'warning',
+        confirmButtonText: 'Aceptar',
+        confirmButtonColor: '#6a3005'
+        }).then(() => {
+        window.open(`https://wa.me/${numeroTuyo}?text=${encodeURIComponent(mensajewp)}`, '_blank');
+    });
+
+    // Limpieza
+    carrito = [];
+    localStorage.removeItem('carrito-tienda');
+    document.getElementById('envio-nombre').value = '';
+    document.getElementById('envio-telefono').value = '';
+    document.getElementById('envio-direccion').value = '';
+
+    cargarProductos();
+    actualizarInterfazCarrito();
+} else {
+    Swal.fire({ title: 'Error', text: resultado.mensaje, icon: 'error' });
 }
+} catch (error) {
+    console.error('Error:', error);
+}
+}
+
 
 // Este código va al final de tu index.js (el de la carpeta public)
 document.addEventListener('click', function(event) {
