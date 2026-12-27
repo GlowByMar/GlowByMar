@@ -170,224 +170,315 @@
     }
 
     /* =========================================================================
-       🛍️ 4. TARJETAS DE PRODUCTOS (ESTILO EDITORIAL)
-       ========================================================================= */
-    .contenedor {
-        max-width: 1200px;
-        margin: 12px auto 32px;
-        padding: 0 16px 24px;
-    }
+   🛍️ 4. TARJETAS DE PRODUCTOS (ESTILO EDITORIAL)
+   ========================================================================= */
+.contenedor {
+    max-width: 1200px;
+    margin: 12px auto 32px;
+    padding: 0 16px 24px;
+}
 
-    h2.seccion-titulo {
-        font-family: 'Playfair Display', serif;
-        text-align: center;
-        font-weight: 400;
-        font-size: 24px;
-        letter-spacing: 3px;
-        text-transform: uppercase;
-        margin-bottom: 24px;
-    }
+h2.seccion-titulo {
+    font-family: 'Playfair Display', serif;
+    text-align: center;
+    font-weight: 400;
+    font-size: 24px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+}
 
+#lista-productos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+    gap: 26px;
+}
+
+.producto-card {
+    position: relative;
+    background: var(--bg-tarjeta) !important;
+    border-radius: var(--radio-card) !important;
+    overflow: hidden;
+    box-shadow: var(--sombra-card) !important;
+    border: 1px solid var(--borde-tarjeta) !important;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.35s ease,
+                border-color 0.35s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.producto-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(106, 48, 5, 0.25) !important;
+    box-shadow: 0 16px 32px rgba(24, 18, 14, 0.1) !important;
+}
+
+.producto-imagen-wrapper {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background-color: #faf7f2;
+    position: relative;
+    border-radius: calc(var(--radio-card) - 2px);
+}
+
+.producto-card img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    display: block;
+    border-radius: 0 !important;
+    transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.producto-card:hover img {
+    transform: scale(1.045);
+}
+
+.producto-card img.img-fallback {
+    object-fit: contain !important;
+    padding: 16px;
+    background-color: #f6f3ee;
+}
+
+.producto-info {
+    position: relative;
+    padding: 16px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    text-align: center;
+    gap: 6px;
+}
+
+.producto-categoria {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2.2px;
+    color: var(--color-categoria) !important;
+    margin-bottom: 2px;
+    font-weight: 600;
+}
+
+.producto-card h3 {
+    margin: 0;
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 500;
+    font-style: normal;
+    line-height: 1.3;
+    letter-spacing: 0.3px;
+    color: var(--texto-oscuro) !important;
+}
+
+.producto-desc {
+    color: var(--texto-secundario) !important;
+    margin: 2px 0 6px;
+    font-size: 13px;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.producto-meta {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--borde-navbar);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.producto-precio {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--texto-oscuro) !important;
+    letter-spacing: 0.2px;
+    font-variant-numeric: tabular-nums;
+}
+
+.producto-stock,
+.badge-stock {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    border-radius: var(--radio-badge);
+    background: var(--badge-bg);
+    color: var(--badge-color);
+    border: 1px solid var(--badge-border);
+    white-space: nowrap;
+}
+
+.badge-stock--suave {
+    background: transparent;
+    border-color: transparent;
+    padding-inline: 0;
+    opacity: 0.72;
+    text-transform: none;
+    letter-spacing: 0.2px;
+    font-size: 11px;
+}
+
+.badge-stock--agotado {
+    background: #f5e8e8;
+    color: #7d2929;
+    border-color: rgba(125, 41, 41, 0.22);
+}
+
+.micro-confianza {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: var(--texto-secundario);
+}
+
+.micro-confianza--card {
+    display: none !important;
+    margin-top: 6px;
+    font-size: 10.5px;
+    opacity: 0.85;
+}
+
+.micro-confianza--carrito {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: calc(var(--radio-card) - 4px);
+    background: rgba(0, 0, 0, 0.03);
+    border: 1px solid var(--borde-tarjeta);
+    justify-content: center;
+    text-align: center;
+}
+
+/* =========================================================================
+   🇨🇴 ESTILOS EXCLUSIVOS VOLK
+   ========================================================================= */
+body.volk .producto-card.tarjeta-infantil {
+    background: #fffdfb !important;
+    border: 1px solid #ead4dc !important;
+    box-shadow: 0 8px 20px rgba(180, 130, 150, 0.12) !important;
+}
+
+body.volk .sticker-badge.infantil {
+    background: #fdf2f6;
+    border: 1px solid #ecc9d6;
+}
+
+/* Cinta Colombia sutil anclada a la esquina superior izquierda */
+body.volk .cinta-colombia {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 46px;
+    height: 46px;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0.92;
+    background: linear-gradient(
+        135deg,
+        #FCD116 0% 18%,
+        #003893 18% 26%,
+        #CE1126 26% 32%,
+        transparent 32% 100%
+    );
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+/* Sello 100% colombiano (si se activa en alguna vista) */
+body.volk .badge-volk-co {
+    position: absolute;
+    top: 56px;
+    right: 10px;
+    z-index: 2;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    background: rgba(59, 66, 56, 0.92);
+    color: #f4f1ea;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+/* Descuento inline junto al precio */
+body.volk .dto-inline-volk {
+    background: #f4efe4;
+    color: #5c4d37;
+    border: 1px solid rgba(180, 148, 68, 0.55);
+    border-radius: 999px;
+    padding: 2px 7px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+}
+
+/* =========================================================================
+   📱 RESPONSIVE (MÓVIL)
+   ========================================================================= */
+@media (max-width: 600px) {
     #lista-productos {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
-        gap: 26px;
-    }
-
-    .producto-card {
-        background: var(--bg-tarjeta) !important;
-        border-radius: var(--radio-card) !important;
-        overflow: hidden;
-        box-shadow: var(--sombra-card) !important;
-        border: 1px solid var(--borde-tarjeta) !important;
-        transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-                    box-shadow 0.35s ease,
-                    border-color 0.35s ease;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .producto-card:hover {
-        transform: translateY(-5px);
-        border-color: rgba(106, 48, 5, 0.25) !important;
-        box-shadow: 0 16px 32px rgba(24, 18, 14, 0.1) !important;
-    }
-
-    .producto-imagen-wrapper {
-        width: 100%;
-        aspect-ratio: 1 / 1;
-        overflow: hidden;
-        background-color: #faf7f2;
-        position: relative;
-        border-radius: calc(var(--radio-card) - 2px);
-    }
-
-    .producto-card img {
-        width: 100% !important;
-        height: 100% !important;
-        object-fit: cover !important;
-        display: block;
-        border-radius: 0 !important;
-        transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .producto-card:hover img {
-        transform: scale(1.045);
-    }
-
-    .producto-card img.img-fallback {
-        object-fit: contain !important;
-        padding: 16px;
-        background-color: #f6f3ee;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
     }
 
     .producto-info {
-        padding: 16px 18px 18px;
-        display: flex;
-        flex-direction: column;
-        flex: 1;
-        text-align: center;
-        gap: 6px;
-    }
-
-    .producto-categoria {
-        font-size: 10px;
-        text-transform: uppercase;
-        letter-spacing: 2.2px;
-        color: var(--color-categoria) !important;
-        margin-bottom: 2px;
-        font-weight: 600;
+        padding: 12px 10px 14px;
     }
 
     .producto-card h3 {
-        margin: 0;
-        font-family: 'Playfair Display', serif;
-        font-size: 17px;
-        font-weight: 500;
-        font-style: normal;
-        line-height: 1.3;
-        letter-spacing: 0.3px;
-        color: var(--texto-oscuro) !important;
-    }
-
-    .producto-desc {
-        color: var(--texto-secundario) !important;
-        margin: 2px 0 6px;
-        font-size: 13px;
-        line-height: 1.45;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-    }
-
-    .producto-meta {
-        margin-top: auto;
-        padding-top: 12px;
-        border-top: 1px solid var(--borde-navbar);
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 10px;
+        font-size: 14px;
     }
 
     .producto-precio {
-        font-size: 16px;
-        font-weight: 700;
-        color: var(--texto-oscuro) !important;
-        letter-spacing: 0.2px;
+        font-size: 14px;
     }
 
-    .producto-stock,
-    .badge-stock {
-        display: inline-flex;
-        align-items: center;
-        padding: 3px 9px;
-        font-size: 10px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.9px;
-        border-radius: var(--radio-badge);
-        background: var(--badge-bg);
-        color: var(--badge-color);
-        border: 1px solid var(--badge-border);
-        white-space: nowrap;
+    body.volk .cinta-colombia {
+        width: 38px;
+        height: 38px;
     }
 
-    .badge-stock--suave {
-        background: transparent;
-        border-color: transparent;
-        padding-inline: 0;
-        opacity: 0.72;
-        text-transform: none;
-        letter-spacing: 0.2px;
-        font-size: 11px;
+    body.volk .sticker-badge {
+        transform: scale(0.8);
+        transform-origin: top right;
     }
 
-    .badge-stock--agotado {
-        background: #f5e8e8;
-        color: #7d2929;
-        border-color: rgba(125, 41, 41, 0.22);
+    /* Evita que el precio y el descuento choquen con el carrito flotante */
+    body.volk .producto-info {
+        padding-bottom: 46px;
     }
 
-    .micro-confianza {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 6px 12px;
-        font-size: 11.5px;
-        line-height: 1.4;
-        color: var(--texto-secundario);
+    body.volk .precio-oferta-wrap {
+        flex-direction: column;
+        gap: 3px !important;
     }
 
-    .micro-confianza--card {
-        display: none !important;
-        margin-top: 6px;
-        font-size: 10.5px;
-        opacity: 0.85;
+    body.volk .producto-precio {
+        font-size: 15px !important;
     }
 
-    .micro-confianza--carrito {
-        margin-top: 12px;
-        padding: 10px 12px;
-        border-radius: calc(var(--radio-card) - 4px);
-        background: rgba(0, 0, 0, 0.03);
-        border: 1px solid var(--borde-tarjeta);
-        justify-content: center;
-        text-align: center;
+    body.volk .btn-agregar {
+        width: 34px;
+        height: 34px;
+        right: 8px;
+        bottom: 8px;
     }
+}
 
-    /* Estilo infantil sutil (solo VOLK) */
-    body.volk .producto-card.tarjeta-infantil {
-        background: #fffdfb !important;
-        border: 1px solid #ead4dc !important;
-        box-shadow: 0 8px 20px rgba(180, 130, 150, 0.12) !important;
-    }
 
-    body.volk .sticker-badge.infantil {
-        background: #fdf2f6;
-        border: 1px solid #ecc9d6;
-    }
-
-    @media (max-width: 600px) {
-        #lista-productos {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
-        }
-
-        .producto-info {
-            padding: 12px 10px 14px;
-        }
-
-        .producto-card h3 {
-            font-size: 14px;
-        }
-
-        .producto-precio {
-            font-size: 14px;
-        }
-    }
 
     /* =========================================================================
        🔘 5. BOTONES Y ACCIONES
@@ -1373,24 +1464,38 @@ function renderizarProductosFiltrados(productosA_Mostrar) {
         let htmlBadge = '';
 
         if (descuento > 0) {
-            htmlPrecios = `
-                <div style="display: flex; flex-direction: column; align-items: center;">
-                    <span style="text-decoration: line-through; color: #a5a5a5; font-size: 13px;">$${precioOriginal.toLocaleString('es-CO')}</span>
-                    <span class="producto-precio" style="font-size: 18px;">$${precioFinal.toLocaleString('es-CO')}</span>
-                </div>`;
-            htmlBadge += `
-                <div style="position: absolute; top: 10px; left: 9px; background: #f7f3eb; color: #5c4d37; border: 1px solid #d4af37; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; font-family: 'Montserrat', sans-serif; letter-spacing: 1px; box-shadow: 0 2px 8px rgba(0,0,0,0.12); z-index: 1;">
-                    ✨ ${descuento}% OFF
-                </div>`;
-        } else {
-            htmlPrecios = `<span class="producto-precio">$${precioOriginal.toLocaleString('es-CO')}</span>`;
-        }
+    const badgePrecio = esVolk
+        ? `<span class="dto-inline-volk">-${descuento}%</span>`
+        : '';
 
-        // 3. Stickers de marca en VOLK
+    htmlPrecios = `
+        <div class="precio-oferta-wrap" style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+            ${badgePrecio}
+            <div style="display: flex; flex-direction: column; align-items: center;">
+                <span style="text-decoration: line-through; color: #a5a5a5; font-size: 13px;">$${precioOriginal.toLocaleString('es-CO')}</span>
+                <span class="producto-precio" style="font-size: 18px;">$${precioFinal.toLocaleString('es-CO')}</span>
+            </div>
+        </div>`;
+
+    if (!esVolk) {
+        htmlBadge += `
+            <div class="badge-descuento" style="position: absolute; top: 10px; left: 9px; background: #f7f3eb; color: #5c4d37; border: 1px solid #d4af37; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; font-family: 'Montserrat', sans-serif; letter-spacing: 1px; box-shadow: 0 2px 8px rgba(0,0,0,0.12); z-index: 1;">
+                ✨ ${descuento}% OFF
+            </div>`;
+    }
+} else {
+    htmlPrecios = `<span class="producto-precio">$${precioOriginal.toLocaleString('es-CO')}</span>`;
+}
+
+
+                // 3. Stickers y sello fijo de marca en VOLK
         const categoriaProd = (prod.categoria || '').toLowerCase().trim();
         let esInfantil = false;
 
-        if (esVolk) {
+                if (esVolk) {
+            htmlBadge += `<span class="cinta-colombia" aria-hidden="true"></span>`;
+            
+
             if (categoriaProd === 'segunda mano' || categoriaProd === 'segundamano') {
                 htmlBadge += `<span class="sticker-badge segunda-mano" title="Segunda Mano">♻️</span>`;
             } else if (categoriaProd === 'nuevo') {
@@ -1400,6 +1505,8 @@ function renderizarProductosFiltrados(productosA_Mostrar) {
                 htmlBadge += `<span class="sticker-badge infantil" title="Infantil">🧸</span>`;
             }
         }
+
+
 
         // 4. Limpieza del nombre
         let nombreLimpio = (prod.nombre || '').trim();
