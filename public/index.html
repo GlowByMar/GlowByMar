@@ -4,7 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tienda de Accesorios - GlowByMar</title>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <script src="/js/normalizar.js"></script>
+    <script src="/js/sweetalert2.all.min.js"></script>
+
     
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     
@@ -819,6 +822,25 @@
             letter-spacing: 1px;
         }
     }
+
+    .logo-glow,
+.logo-volk {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+
+/* Borde sutil por marca */
+.logo-glow {
+    border: 2px solid rgba(109, 60, 28, 0.25);
+}
+
+body.volk .logo-volk {
+    border: 2px solid rgba(59, 66, 56, 0.35);
+}
+
 </style>
 
 
@@ -840,18 +862,20 @@
 
     
     <!-- 🖼️ Logo Dinámico según la Tienda -->
-        <div style="display: flex; flex-direction: column; align-items: center; text-align: center;">
-            <img src="imagenes/mi-logo.png" class="logo-glow" alt="Logo Glow by Mar" style="height: 60px; width: auto;">
-            <img src="imagenes/logo-volk.png" class="logo-volk" alt="Logo VOLK" style="height: 60px; width: auto; display: none;">
-            
-            <div id="titulo-logo-marca" style="font-family: 'Playfair Display', serif; font-weight: 500; font-size: 23px; letter-spacing: 4px; margin-top: 5px;">
-                <span class="texto-glow">GLOW BY MAR</span>
-                <span class="texto-volk" style="display: none;">VOLK</span>
-                <br>
-                <small class="sub-glow" style="font-size: 10px; letter-spacing: 4px; color: #6D3C1C; font-weight: 300;">ACCESORIOS</small>
-                <small class="sub-volk" style="font-size: 10px; letter-spacing: 4px; color: #3B4238; font-weight: 300; display: none;">MODA CIRCULAR & ESTILO</small>
-            </div>
-        </div>
+<div style="display: flex; flex-direction: column; align-items: center; text-align: center;">
+    <img src="imagenes/mi-logo.png" class="logo-glow" alt="Logo Glow by Mar">
+    <img src="imagenes/logo-volk.png" class="logo-volk" alt="Logo VOLK">
+
+    
+    <div id="titulo-logo-marca" style="font-family: 'Playfair Display', serif; font-weight: 500; font-size: 23px; letter-spacing: 4px; margin-top: 5px;">
+        <span class="texto-glow">GLOW BY MAR</span>
+        <span class="texto-volk">VOLK</span>
+        <br>
+        <small class="sub-glow" style="font-size: 10px; letter-spacing: 4px; color: #6D3C1C; font-weight: 300;">ACCESORIOS</small>
+        <small class="sub-volk" style="font-size: 10px; letter-spacing: 4px; color: #3B4238; font-weight: 300;">MODA CIRCULAR & ESTILO</small>
+    </div>
+</div>
+
 </nav>
     
     <!-- CONTENEDOR PRINCIPAL DE PRODUCTOS -->
@@ -1196,14 +1220,12 @@ function mostrarProductoDelDia() {
     let img = productoEstrella.imagen || productoEstrella.foto || 'default.jpg';
     let precio = productoEstrella.precioVenta || productoEstrella.precio || 0;
 
-        // 💡 LÓGICA PARA LIMPIAR PALABRAS REPETIDAS
-    let nombreLimpio = productoEstrella.nombre || '';
-    nombreLimpio = nombreLimpio.replace(/^aretes\s+arete\s+/i, 'Arete ');
-    nombreLimpio = nombreLimpio.replace(/^anillos\s+anillo\s+/i, 'Anillo ');
-    nombreLimpio = nombreLimpio.replace(/^cadenas\s+cadena\s+/i, 'Cadena ');
-    nombreLimpio = nombreLimpio.replace(/^juegos?\s+juegos?\s+/i, 'Juego ');
-    nombreLimpio = nombreLimpio.replace(/^pulseras?\s+pulsera\s+/i, 'Pulsera ');
-    nombreLimpio = nombreLimpio.replace(/^relojes?\s+reloj\s+/i, 'Reloj ');
+       const nombreLimpio = typeof normalizarTituloProducto === 'function'
+    ? normalizarTituloProducto(productoEstrella.nombre, productoEstrella.categoria)
+    : String(productoEstrella.nombre || '').replace(/\s+/g, ' ').trim();
+
+
+
 
  
     // ==========================================
@@ -1297,7 +1319,7 @@ function obtenerBadgeStock(stockActual) {
         return `<span class="badge-stock badge-stock--agotado">Agotado</span>`;
     }
     if (cantidad === 1) {
-        return `<span class="badge-stock">Última unidad</span>`;
+        return `<span class="badge-stock badge-stock--suave">Queda ${cantidad}</span>`;
     }
     if (cantidad <= 3) {
         return `<span class="badge-stock badge-stock--suave">Quedan ${cantidad}</span>`;
@@ -1612,23 +1634,16 @@ function cerrarCarritoCompleto() {
 
         if (typeof limpiarNombreCatalogo === 'function') {
             nombreLimpio = limpiarNombreCatalogo(nombreLimpio, catItem);
-        } else {
-            nombreLimpio = nombreLimpio
-                .replace(/^aretes\s+arete\s+/i, 'Arete ')
-                .replace(/^anillos\s+anillo\s+/i, 'Anillo ')
-                .replace(/^cadenas\s+cadena\s+/i, 'Cadena ')
-                .replace(/^(segunda\s*mano|segundamano)\s+(segunda\s*mano|segundamano)\s+/i, 'Segunda mano ')
-                .replace(/^nuevo\s+nuevo\s+/i, 'Nuevo ')
-                .replace(/^infantil\s+infantil\s+/i, 'Infantil ');
-
-            if (catItem) {
-                const catEsc = catItem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                nombreLimpio = nombreLimpio.replace(new RegExp(`^${catEsc}\\s+`, 'i'), '').trim();
+                                
+        
+        } else if (typeof normalizarTituloProducto === 'function') {
+                nombreLimpio = normalizarTituloProducto(nombreLimpio, catItem);
+            } else {
+                nombreLimpio = String(nombreLimpio || '').replace(/\s+/g, ' ').trim();
             }
-        }
-
 
         
+
         const subtotal = item.precio * item.cantidad;
         totalGeneral += subtotal;
         unidadesTotales += item.cantidad;
@@ -1738,7 +1753,7 @@ function sumarUnidadCarrito(idProducto) {
         item.cantidad++;
     } else {
         Swal.fire({
-            title: '¡Estás a punto de agotarlo! 💎',
+            title: '¡Upssss estás a punto de agotarlo! 💎',
             text: `Actualmente solo nos quedan ${stockMaximo} unidades de este diseño.`,
             icon: 'warning'
         });
@@ -1803,7 +1818,7 @@ function eliminarDelCarrito(idProducto) {
     }
 
     const mensajewp = `Hola! Acabo de realizar un pedido en Glow By Mar.\n\nSoy: ${nombre}\n\nAdjunto mi comprobante de pago para finalizar la orden!`;
-    const numeroTuyo = "573000000000";
+    const numeroTuyo = "573164457177";
 
     Swal.fire({
         title: '¡Pedido Registrado con Éxito! 🌸',

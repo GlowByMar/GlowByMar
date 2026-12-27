@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel Administrador</title>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <script src="/js/normalizar.js"></script>
+    <script src="/js/sweetalert2.all.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-
 
     <style>
     /* =========================================================================
@@ -901,15 +901,28 @@ async function abrirReciboBancolombia(pedido) {
         return;
     }
 
-    const limpiarTextoRecibo = (texto = '') =>
-        String(texto || '')
-            .replace(/^(juegos?\s*)+juego\s+/i, 'Juego ')
-            .replace(/^(aretes?\s*)+arete\s+/i, 'Arete ')
-            .replace(/^(pulseras?\s*)+pulsera\s+/i, 'Pulsera ')
-            .replace(/^(anillos?\s*)+anillo\s+/i, 'Anillo ')
-            .replace(/^(cadenas?\s*)+cadena\s+/i, 'Cadena ')
-            .replace(/\s+/g, ' ')
-            .trim();
+                const limpiarTextoRecibo = (texto = '', categoria = '') => {
+                if (typeof normalizarTituloProducto === 'function') {
+                    return normalizarTituloProducto(texto, categoria);
+                }
+                return String(texto || '').replace(/\s+/g, ' ').trim();
+            };
+
+
+
+    const limpiarTelefonoLocal = (raw = '') => {
+        if (typeof limpiarTelefonoWA === 'function') {
+            return limpiarTelefonoWA(raw);
+        }
+        let digitos = String(raw || '').replace(/\D/g, '');
+        if (digitos.startsWith('57') && digitos.length > 10) {
+            digitos = digitos.slice(2);
+        }
+        if (!/^3\d{9}$/.test(digitos) || /^0+$/.test(digitos)) {
+            return '';
+        }
+        return `57${digitos}`;
+    };
 
     const esVolk = String(pedido.tienda || '').toLowerCase() === 'volk';
     const marca = esVolk ? 'VOLK' : 'GLOW BY MAR';
@@ -968,10 +981,10 @@ async function abrirReciboBancolombia(pedido) {
 
     if (!resultado.isConfirmed) return;
 
-        const nodoOriginal = document.getElementById('recibo-modal-png');
+    const nodoOriginal = document.getElementById('recibo-modal-png');
     if (!nodoOriginal) return;
 
-        // Clon limpio fuera de pantalla para que html2canvas no herede estilos raros de Swal ni aplaste espacios
+    // Clon limpio fuera de pantalla para que html2canvas no herede estilos raros de Swal ni aplaste espacios
     const wrapperExport = document.createElement('div');
     wrapperExport.style.cssText = [
         'position:fixed',
@@ -1005,7 +1018,6 @@ async function abrirReciboBancolombia(pedido) {
         }
     });
 
-
     wrapperExport.appendChild(clon);
     document.body.appendChild(wrapperExport);
 
@@ -1024,7 +1036,6 @@ async function abrirReciboBancolombia(pedido) {
     }
 
     if (!blob) return;
-
 
     const nombreArchivo = `recibo-${pedido.idPedido || 'pedido'}.png`;
     const archivo = new File([blob], nombreArchivo, { type: 'image/png' });
@@ -1045,77 +1056,94 @@ async function abrirReciboBancolombia(pedido) {
     a.click();
     URL.revokeObjectURL(url);
 
-    const tel = String(pedido.telefono || pedido.contacto || '').replace(/\D/g, '');
+    const telFinal = limpiarTelefonoLocal(pedido.telefono || pedido.contacto || '');
     const linkFactura = `${window.location.origin}/api/pedidos/${pedido.idPedido}/factura`;
     const textoWa = encodeURIComponent(`Hola ${pedido.cliente || ''}, te comparto tu comprobante de ${marca} (#${pedido.idPedido}). Enlace web: ${linkFactura}`);
-    if (tel) {
-        const telFinal = tel.startsWith('57') ? tel : '57' + tel;
-        window.open(`https://wa.me/${telFinal}?text=${textoWa}`, '_blank');
+    if (telFinal) {
+        window.open(`https://wa.me/${telFinal}?text=${textoWa}`, '_blank', 'noopener');
+    } else {
+        Swal.fire({
+            icon: 'info',
+            title: 'Recibo descargado',
+            text: 'El PNG se descargó, pero este pedido no tiene un número de celular válido para abrir WhatsApp directo.'
+        });
     }
 }
 
+window.pedidosCacheAdmin = window.pedidosCacheAdmin || {};
+
+function limpiarTelefonoWA(raw = '') {
+    let digitos = String(raw || '').replace(/\D/g, '');
+    if (digitos.startsWith('57') && digitos.length > 10) {
+        digitos = digitos.slice(2);
+    }
+    // Solo celulares CO de 10 dígitos; descarta vacíos y rellenos tipo 3000000000
+    if (!/^3\d{9}$/.test(digitos) || /^30{9}$/.test(digitos) || /^0+$/.test(digitos)) {
+        return '';
+    }
+    return `57${digitos}`;
+}
+
+function escaparAttrJS(str = '') {
+    return String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/\r?\n/g, ' ');
+}
 
 async function cargarPedidosAdmin() {
     try {
         const respuesta = await fetch('/api/pedidos');
         const pedidos = await respuesta.json();
         const tabla = document.getElementById('tabla-pedidos-admin');
-        
+
         if (!tabla) return;
         tabla.innerHTML = '';
 
-        if (pedidos.length === 0) {
+        if (!Array.isArray(pedidos) || pedidos.length === 0) {
             tabla.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:20px; color:#888;">No se han registrado pedidos aún.</td></tr>`;
             const reporteElemento = document.getElementById('total-ventas-banner');
             if (reporteElemento) reporteElemento.innerText = `$0 COP`;
             return;
         }
 
-        let totalCaja = 0; 
+        let totalCaja = 0;
 
-        pedidos.reverse().forEach(pedido => { 
+        pedidos.slice().reverse().forEach(pedido => {
             window.pedidosCacheAdmin[pedido.idPedido] = pedido;
 
             const estadoActual = pedido.estado || 'Pendiente';
-            const totalNetoPedido = parseInt(pedido.total || 0);
+            const totalNetoPedido = parseInt(pedido.total || 0, 10) || 0;
             totalCaja += totalNetoPedido;
 
-            let colorEstado = '#e67e22'; 
-            if (estadoActual.toLowerCase() === 'despachado') colorEstado = '#3498db'; 
-            if (estadoActual.toLowerCase() === 'entregado') colorEstado = '#27ae60'; 
+            let colorEstado = '#e67e22';
+            if (estadoActual.toLowerCase() === 'despachado') colorEstado = '#3498db';
+            if (estadoActual.toLowerCase() === 'entregado') colorEstado = '#27ae60';
 
-            let telefonoFormateado = (pedido.telefono || "").toString().trim().replace(/\s+/g, '');
-            if (!telefonoFormateado.startsWith('57')) telefonoFormateado = '57' + telefonoFormateado;
+            const telefonoFormateado = limpiarTelefonoWA(pedido.telefono || pedido.contacto || '');
+            const clienteEsc = escaparAttrJS(pedido.cliente || 'Cliente');
+            const telEsc = escaparAttrJS(telefonoFormateado);
+            const dirEsc = escaparAttrJS(pedido.direccion || '');
 
             let listaArticulosText = "Productos varios";
             let detalleProductosMensaje = "";
             if (pedido.productos && Array.isArray(pedido.productos)) {
-                listaArticulosText = pedido.productos.map(prod => {
-                    let nombreLimpio = prod.nombre || 'Accesorio';
-                    nombreLimpio = nombreLimpio.replace(/^aretes\s+arete\s+/i, 'Arete ');
-                    nombreLimpio = nombreLimpio.replace(/^pulseras\s+pulsera\s+/i, 'Pulsera ');
-                    nombreLimpio = nombreLimpio.replace(/^anillos\s+anillo\s+/i, 'Anillo ');
-                    nombreLimpio = nombreLimpio.replace(/^cadenas\s+cadena\s+/i, 'Cadena ');
-                    nombreLimpio = nombreLimpio.replace(/^juegos\s+juego\s+/i, 'Juego ');
-                    nombreLimpio = nombreLimpio.replace(/^relojes\s+reloj\s+/i, 'Reloj ');
-                    nombreLimpio = nombreLimpio.replace(/^(segunda\s*mano|segundamano)\s+(segunda\s*mano|segundamano)\s+/i, 'Segunda mano ');
-                    nombreLimpio = nombreLimpio.replace(/^nuevo\s+nuevo\s+/i, 'Nuevo ');
-                    nombreLimpio = nombreLimpio.replace(/^infantil\s+infantil\s+/i, 'Infantil ');
-                    return `${nombreLimpio} (x${prod.cantidad || 1})`;
-                }).join(', ');
+                           
+                const limpiarCategoria = (nombre = 'Accesorio', categoria = '') => {
+                if (typeof normalizarTituloProducto === 'function') {
+                    return normalizarTituloProducto(nombre, categoria) || 'Accesorio';
+                }
+                return String(nombre || 'Accesorio').replace(/\s+/g, ' ').trim();
+            };
+
+                listaArticulosText = pedido.productos.map(prod =>
+                    `${limpiarCategoria(prod.nombre || 'Accesorio')} (x${prod.cantidad || 1})`
+                ).join(', ');
 
                 detalleProductosMensaje = pedido.productos.map(prod => {
-                    let nombreLimpio = prod.nombre || 'Accesorio';
-                    nombreLimpio = nombreLimpio.replace(/^aretes\s+arete\s+/i, 'Arete ');
-                    nombreLimpio = nombreLimpio.replace(/^pulseras\s+pulsera\s+/i, 'Pulsera ');
-                    nombreLimpio = nombreLimpio.replace(/^anillos\s+anillo\s+/i, 'Anillo ');
-                    nombreLimpio = nombreLimpio.replace(/^cadenas\s+cadena\s+/i, 'Cadena ');
-                    nombreLimpio = nombreLimpio.replace(/^juegos\s+juego\s+/i, 'Juego ');
-                    nombreLimpio = nombreLimpio.replace(/^relojes\s+reloj\s+/i, 'Reloj ');
-                    nombreLimpio = nombreLimpio.replace(/^(segunda\s*mano|segundamano)\s+(segunda\s*mano|segundamano)\s+/i, 'Segunda mano ');
-                    nombreLimpio = nombreLimpio.replace(/^nuevo\s+nuevo\s+/i, 'Nuevo ');
-                    nombreLimpio = nombreLimpio.replace(/^infantil\s+infantil\s+/i, 'Infantil ');
-                    return `• Artículo: ${nombreLimpio}\nValor: $${parseInt(prod.precioConDescuento || prod.precioVenta || prod.precio || 0).toLocaleString('es-CO')}\nCantidad: ${prod.cantidad || 1}`;
+                    const nombreLimpio = limpiarCategoria(prod.nombre || 'Accesorio');
+                    const valorUnit = parseInt(prod.precioConDescuento || prod.precioVenta || prod.precio || 0, 10) || 0;
+                    return `• Artículo: ${nombreLimpio}\nValor: $${valorUnit.toLocaleString('es-CO')}\nCantidad: ${prod.cantidad || 1}`;
                 }).join('\n\n');
             }
 
@@ -1133,14 +1161,15 @@ async function cargarPedidosAdmin() {
 
             if (estadoActual.toLowerCase() === 'pendiente') {
                 const textoWA = `Hola ${pedido.cliente}! Te habla Glow By Mar. Confirmamos que tu pago de $${totalNetoPedido.toLocaleString('es-CO')} COP fue recibido con éxito y ya estamos alistando tus productos con mucho amor.`;
-                const urlWA = `https://wa.me/${telefonoFormateado}?text=${encodeURIComponent(textoWA)}`;
-                
-                botonAccionDinamico = `<a href="${urlWA}" target="_blank" onclick="confirmarPagoYPreparar('${pedido.idPedido}')" style="background: #e67e22; color: white; padding: 8px 12px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: bold; text-transform: uppercase; display: inline-block; white-space: nowrap;">💬 Confirmar Pago</a>`;
-
+                if (telefonoFormateado) {
+                    const urlWA = `https://wa.me/${telefonoFormateado}?text=${encodeURIComponent(textoWA)}`;
+                    botonAccionDinamico = `<a href="${urlWA}" target="_blank" rel="noopener" onclick="confirmarPagoYPreparar('${pedido.idPedido}')" style="background: #e67e22; color: white; padding: 8px 12px; border-radius: 6px; text-decoration: none; font-size: 11px; font-weight: bold; text-transform: uppercase; display: inline-block; white-space: nowrap;">💬 Confirmar Pago</a>`;
+                } else {
+                    botonAccionDinamico = `<button type="button" onclick="alert('Pedido sin celular válido para WhatsApp.')" style="background: #95a5a6; color: white; padding: 8px 12px; border-radius: 6px; border: none; font-size: 11px; font-weight: bold; text-transform: uppercase; display: inline-block; white-space: nowrap;">⚠️ Sin Teléfono</button>`;
+                }
             } else if (estadoActual.toLowerCase() === 'despachado') {
                 const productosCodificados = encodeURIComponent(detalleProductosMensaje);
-                botonAccionDinamico = `<button onclick="notificarEnvioYFinalizarConDatos('${pedido.idPedido}', '${pedido.cliente}', '${pedido.telefono || ''}', '${totalNetoPedido}', '${productosCodificados}')" style="background: #3498db; color: white; padding: 8px 12px; border-radius: 6px; border: none; cursor: pointer; font-size: 11px; font-weight: bold; text-transform: uppercase; display: inline-block; white-space: nowrap;">🚀 Notificar Envío</button>`;
-
+                botonAccionDinamico = `<button onclick="notificarEnvioYFinalizarConDatos('${pedido.idPedido}', '${clienteEsc}', '${telEsc}', '${totalNetoPedido}', '${productosCodificados}')" style="background: #3498db; color: white; padding: 8px 12px; border-radius: 6px; border: none; cursor: pointer; font-size: 11px; font-weight: bold; text-transform: uppercase; display: inline-block; white-space: nowrap;">🚀 Notificar Envío</button>`;
             } else {
                 botonAccionDinamico = `<span style="background: #27ae60; color: white; padding: 6px 10px; border-radius: 6px; font-weight: bold; font-size: 10px; text-transform: uppercase; display: inline-block; white-space: nowrap;">🏁 VENTA FINALIZADA</span>`;
             }
@@ -1149,10 +1178,10 @@ async function cargarPedidosAdmin() {
                 <tr style="border-bottom: 1px solid #eee; height: 55px;">
                     <td style="padding: 10px; font-weight: bold;">#${pedido.idPedido}</td>
                     <td style="color: #666; font-size: 12px;">${pedido.fecha}</td>
-                    <td><strong>${pedido.cliente}</strong><br><small style="color:#777;">📱 ${pedido.telefono || ''}</small></td>
+                    <td><strong>${pedido.cliente}</strong><br><small style="color:#777;">📱 ${pedido.telefono || 'Sin número'}</small></td>
                     <td>
                         ${pedido.direccion}
-                        <button onclick="verGuiaEnvio('${pedido.cliente}', '${pedido.telefono || ''}', '${pedido.direccion}', '${totalNetoPedido}')" style="background: none; border: none; color: #3498db; cursor: pointer; font-size: 11px; text-decoration: underline; padding: 0; display: block; margin-top:3px;">📋 Copiar Datos</button>
+                        <button onclick="verGuiaEnvio('${clienteEsc}', '${telEsc}', '${dirEsc}', '${totalNetoPedido}')" style="background: none; border: none; color: #3498db; cursor: pointer; font-size: 11px; text-decoration: underline; padding: 0; display: block; margin-top:3px;">📋 Copiar Datos</button>
                     </td>
                     <td style="font-size: 12px;">${listaArticulosText}</td>
                     <td style="font-weight: bold; color: #27ae60;">$${totalNetoPedido.toLocaleString('es-CO')} COP</td>
@@ -1169,10 +1198,15 @@ async function cargarPedidosAdmin() {
             `;
         });
 
+        const reporteElemento = document.getElementById('total-ventas-banner');
+        if (reporteElemento) reporteElemento.innerText = `$${totalCaja.toLocaleString('es-CO')} COP`;
+
     } catch (error) {
         console.error("Error al cargar los pedidos:", error);
     }
 }
+
+
 
 async function cargarVentasBanner(tiendaFiltro = 'glow') {
     try {
@@ -1279,31 +1313,16 @@ async function obtenerInventario(tiendaFiltro = 'glow') {
 
         productosFiltrados.forEach(prod => {
                         // 💡 Limpiamos el nombre para que no se repita la categoría
-            let nombreLimpio = (prod.nombre || '').trim();
-            nombreLimpio = nombreLimpio.replace(/^aretes\s+arete\s+/i, 'Arete ');
-            nombreLimpio = nombreLimpio.replace(/^pulseras\s+pulsera\s+/i, 'Pulsera ');
-            nombreLimpio = nombreLimpio.replace(/^anillos\s+anillo\s+/i, 'Anillo ');
-            nombreLimpio = nombreLimpio.replace(/^cadenas\s+cadena\s+/i, 'Cadena ');
-            nombreLimpio = nombreLimpio.replace(/^juegos\s+juego\s+/i, 'Juego ');
-            nombreLimpio = nombreLimpio.replace(/^relojes?\s+reloj\s+/i, 'Reloj ');
-
-            // VOLK: quita categoría/estado si viene duplicado O pegado al inicio en la tabla
-            nombreLimpio = nombreLimpio.replace(/^(segunda\s*mano|segundamano)\s+(segunda\s*mano|segundamano)\s+/i, 'Segunda mano ');
-            nombreLimpio = nombreLimpio.replace(/^nuevo\s+nuevo\s+/i, 'Nuevo ');
-            nombreLimpio = nombreLimpio.replace(/^infantil\s+infantil\s+/i, 'Infantil ');
+                        const catProd = (prod.categoria || '').trim();
+            let nombreLimpio = typeof normalizarTituloProducto === 'function'
+                ? normalizarTituloProducto(prod.nombre || '', catProd)
+                : String(prod.nombre || '').replace(/\s+/g, ' ').trim();
 
             if (tiendaFiltro.toLowerCase() === 'volk') {
-                const catProd = (prod.categoria || '').trim();
-                if (catProd) {
-                    const catEsc = catProd.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                    nombreLimpio = nombreLimpio.replace(new RegExp(`^${catEsc}[\\s\\-:|]+`, 'i'), '').trim();
-                }
-                nombreLimpio = nombreLimpio.replace(/^(segunda\s*mano|segundamano|nuevo|infantil)[\s\-:|]+/i, '').trim();
                 if (/^[a-z][A-Z]{2,}$/.test(nombreLimpio)) {
-    nombreLimpio = nombreLimpio.charAt(0).toUpperCase() + nombreLimpio.slice(1).toLowerCase();
-}
-
-            }
+                    nombreLimpio = nombreLimpio.charAt(0).toUpperCase() + nombreLimpio.slice(1).toLowerCase();
+                }
+            }       
 
             let colorStock = '#27ae60';
             if (prod.stock <= 0) colorStock = '#e74c3c';
@@ -1820,40 +1839,23 @@ window.addEventListener('DOMContentLoaded', () => {
     cargarVentasBanner('glow');
 });
 
+            function limpiarNombreCatalogo(nombre = '', categoria = '') {
+                const base = String(nombre || '').trim();
+                const cat = String(categoria || '').trim();
+                if (!base) return '';
 
+                let texto = typeof normalizarTituloProducto === 'function'
+                    ? normalizarTituloProducto(base, cat)
+                    : base.replace(/\s+/g, ' ').trim();
 
-function limpiarNombreCatalogo(nombre = '', categoria = '') {
-    let texto = String(nombre).trim()
-        // GLOW
-        .replace(/^aretes\s+arete\s+/i, 'Arete ')
-        .replace(/^pulseras\s+pulsera\s+/i, 'Pulsera ')
-        .replace(/^anillos\s+anillo\s+/i, 'Anillo ')
-        .replace(/^cadenas\s+cadena\s+/i, 'Cadena ')
-        .replace(/^juegos\s+juego\s+/i, 'Juego ')
-        .replace(/^relojes?\s+reloj\s+/i, 'Reloj ')
-        // VOLK: duplicados
-        .replace(/^(segunda\s*mano|segundamano)\s+(segunda\s*mano|segundamano)\s+/i, 'Segunda mano ')
-        .replace(/^nuevo\s+nuevo\s+/i, 'Nuevo ')
-        .replace(/^infantil\s+infantil\s+/i, 'Infantil ');
+                if (!texto) return base;
 
-    // VOLK: quita categoría/estado al inicio en el catálogo
-    const cat = String(categoria).trim();
-    if (cat) {
-        const catEsc = cat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        texto = texto.replace(new RegExp(`^${catEsc}[\\s\\-:|]+`, 'i'), '').trim();
-    }
-    texto = texto.replace(/^(segunda\s*mano|segundamano|nuevo|infantil)[\s\-:|]+/i, '').trim();
+                if (/^[a-z][A-Z]{2,}$/.test(texto)) {
+                    texto = texto.charAt(0).toUpperCase() + texto.slice(1).toLowerCase();
+                }
 
-    if (!texto) return String(nombre).trim();
-
-    if (/^[a-z][A-Z]{2,}$/.test(texto)) {
-        texto = texto.charAt(0).toUpperCase() + texto.slice(1).toLowerCase();
-    }
-
-    return texto;
-}
-
-
+                return texto;
+            }
 
 function ordenarProductosCatalogo(lista = []) {
     return [...lista].sort((a, b) => {

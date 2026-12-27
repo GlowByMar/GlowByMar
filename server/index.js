@@ -7,6 +7,13 @@ const PDFDocument = require('pdfkit');
 const mongoose = require('mongoose');
 const cloudinary = require('cloudinary').v2;
 require('dotenv').config();
+let normalizarTituloProductoServer = null;
+try {
+    ({ normalizarTituloProducto: normalizarTituloProductoServer } = require('../public/js/normalizar'));
+} catch (err) {
+    console.warn('No se pudo cargar normalizar.js en server:', err.message);
+}
+
 
 // MODELO DE BASE DE DATOS PARA PEDIDOS
 const pedidoSchema = new mongoose.Schema({
@@ -514,22 +521,42 @@ app.get('/api/reportes/mensual', async (req, res) => {
             resumenMeses[mesAnio].cantidadPedidos += 1;
 
             articulosFiltrados.forEach(art => {
-                let nombreArt = art.nombre || art.titulo || "Producto";
-                
-                // 💡 Limpieza de nombres duplicados de categoría (ej: "Aretes Arete..." -> "Arete...")
-                nombreArt = nombreArt.replace(/^aretes\s+arete\s+/i, 'Arete ');
-                nombreArt = nombreArt.replace(/^pulseras\s+pulsera\s+/i, 'Pulsera ');
-                nombreArt = nombreArt.replace(/^anillos\s+anillo\s+/i, 'Anillo ');
-                nombreArt = nombreArt.replace(/^cadenas\s+cadena\s+/i, 'Cadena ');
-                nombreArt = nombreArt.replace(/^juegos\s+juego\s+/i, 'Juego ');
-                const cantArt = art.cantidad || 1;
-                const subArt = art.subtotal || (art.precioConDescuento * cantArt) || (art.precio * cantArt) || 0;
+                                
+            let nombreArt = art.nombre || art.titulo || "Producto";
+const nombreOriginal = nombreArt.trim();
 
-                granTotalCaja += subArt;
-                resumenMeses[mesAnio].totalVentas += subArt;
+// 1. Limpieza de nombres duplicados de categoría
+    nombreArt = typeof normalizarTituloProductoServer === 'function'
+    ? normalizarTituloProductoServer(nombreArt, art.categoria || '')
+    : String(nombreArt || '').replace(/\s+/g, ' ').trim();
 
-                const prodEncontrado = productosBD.find(prod => prod.nombre.trim().toLowerCase() === nombreArt.trim().toLowerCase());
-                const costoReal = prodEncontrado ? (prodEncontrado.costoCompra || prodEncontrado.costo || 0) : (art.costo || 0);
+
+
+
+const cantArt = art.cantidad || 1;
+const subArt = art.subtotal || (art.precioConDescuento * cantArt) || (art.precio * cantArt) || 0;
+
+// 2. Búsqueda del producto en BD (ID primero, luego nombre original o limpio)
+const normalizar = (str = "") =>
+    str
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+
+const prodEncontrado = productosBD.find(prod => {
+    if (art.productoId && prod._id && String(prod._id) === String(art.productoId)) {
+        return true;
+    }
+    return normalizar(prod.nombre) === normalizar(nombreOriginal) ||
+           normalizar(prod.nombre) === normalizar(nombreArt);
+});
+
+const costoReal = prodEncontrado
+    ? Number(prodEncontrado.costoCompra ?? prodEncontrado.costo ?? 0)
+    : Number(art.costo ?? 0);
+
 
                 const precioOrig = art.precioOriginal || art.precio || 0;
                 const precioPromo = art.precioConDescuento || art.precioEfectivoUnidad || (subArt / cantArt);
@@ -568,7 +595,7 @@ app.get('/api/reportes/mensual', async (req, res) => {
             lista.forEach(art => {
                 sumaCosto += (art.costo * art.cantidad || 0);
                 sumaPrecioOrig += (art.precioOriginal * art.cantidad || 0);
-                sumaPrecioProm += (art.precioPromocion || art.precioOriginal || 0);
+                sumaPrecioProm += (art.precioPromocion || art.precioOriginal || 0) * (art.cantidad || 1);
                 sumaGanancia += (art.ganancia || 0);
                 sumaSubtotal += (art.subtotal || 0);
 
